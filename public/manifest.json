@@ -1,0 +1,16 @@
+{
+  "name": "Interní systém Kleť",
+  "short_name": "IS Kleť",
+  "description": "Rezervační a plánovací systém pro Koloběžky Kleť",
+  "start_url": "/login.html",
+  "display": "standalone",
+  "background_color": "#1a1a1a",
+  "theme_color": "#d90429",
+  "icons": [
+    {
+      "src": "/obrazky/Screenshot 2026-06-13 at 0.18.18.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    }
+  ]
+}

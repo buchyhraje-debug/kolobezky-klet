@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Koloběžky Kleť - Oficiální půjčovna a Sjezdy</title>
+    
+    <meta name="description" content="Sjeďte Kleť na koloběžce! Nejdelší sjezd v Čechách s převýšením 630m. Půjčovna koloběžek Kleť.">
+    <meta property="og:title" content="Koloběžky Kleť - Zážitek v CHKO Blanský les">
+    <meta property="og:description" content="Rezervujte si svůj sjezd online. Kombinované výlety s rafty a vývozy mikrobusem z Krumlova.">
+    <meta property="og:image" content="https://x291lg2h-4000.euw.devtunnels.ms/obrazky/kolobezky-krumlov-BFbt7WPG.png">
+    <meta property="og:type" content="website">
+
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#d90429">
+    <link rel="apple-touch-icon" href="obrazky/Screenshot 2026-06-13 at 0.18.18.png">
+    
+    <link rel="icon" type="image/png" href="obrazky/Screenshot 2026-06-13 at 0.18.18.png">
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com">
+    
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+    
+    <script src="https://browser.sentry-cdn.com/7.108.0/bundle.tracing.min.js" crossorigin="anonymous"></script>
+
+    <link rel="stylesheet" href="css/style.css">
+
+    <style>
+        @keyframes pulseSkeleton { 0% { opacity: 1; } 50% { opacity: 0.3; } 100% { opacity: 1; } }
+        .skeleton-text { 
+            background: #cbd5e1; 
+            height: 24px; 
+            border-radius: 4px; 
+            animation: pulseSkeleton 1.5s infinite; 
+            display: inline-block; 
+            width: 80px; 
+        }
+        .skeleton-hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+    <script>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('/sw.js').catch(err => console.log('SW chyba: ', err));
+        });
+      }
+    </script>
+
+    <div id="google_translate_element" style="display:none;"></div>
+
+    <header class="main-header">
+        <div class="container flex-between align-center">
+            <div class="logo">
+                <a href="index.html">
+                    <img src="obrazky/kolobezky-krumlov-BFbt7WPG.png" alt="Logo Koloběžky Kleť" class="main-logo-img">
+                </a>
+            </div>
+            <nav class="desktop-nav">
+                <a href="index.html" class="active" data-i18n="nav_uvod">ÚVOD</a>
+                <a href="#o-nas" data-i18n="nav_onas">O NÁS</a>
+                <a href="#cenik" data-i18n="nav_cenik">CENÍK</a>
+                <a href="#trasy" data-i18n="nav_trasy">TRASY</a>
+                <a href="#aktuality" data-i18n="nav_aktuality">AKTUALITY</a>
+                <a href="#klet" data-i18n="nav_klet">KLEŤ</a>
+                <a href="#kontakt" data-i18n="nav_kontakt">KONTAKT</a>
+                
+                <a href="https://x291lg2h-5500.euw.devtunnels.ms/index.html" class="btn-raft"><i class="fas fa-water"></i> <span data-i18n="nav_raft">Půjč si raft</span></a>
+                <a href="login.html" class="btn-login"><i class="fas fa-lock"></i> <span data-i18n="nav_login">Přihlásit se</span></a>
+                
+                <div class="lang-flags">
+                    <span onclick="changeLanguage('cs')" title="Čeština">🇨🇿</span>
+                    <span onclick="changeLanguage('en')" title="English">🇬🇧</span>
+                    <span onclick="changeLanguage('de')" title="Deutsch">🇩🇪</span>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <section class="hero-slider">
+        <div class="slider-container">
+            <a href="#rezervaceForm" class="slide active" style="background-image: url('https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?q=80&w=2070&auto=format&fit=crop');">
+                <div class="slide-overlay">
+                    <h2 data-i18n="slide1_title">Nezapomenutelný sjezd z Kleti</h2>
+                    <p data-i18n="slide1_text">Užijte si jízdu v CHKO Blanský les s převýšením až 630 metrů.</p>
+                </div>
+            </a>
+            <a href="https://x291lg2h-5500.euw.devtunnels.ms/index.html" target="_blank" class="slide" style="background-image: url('https://images.unsplash.com/photo-1534008897995-27a23e859048?q=80&w=2000&auto=format&fit=crop');">
+                <div class="slide-overlay">
+                    <h2 data-i18n="slide2_title">Zkuste to i po vodě!</h2>
+                    <p data-i18n="slide2_text">Naskočte na raft a užijte si Český Krumlov z hladiny Vltavy.</p>
+                    <span class="btn-primary" style="margin-top: 15px; display: inline-block; font-size: 1.1rem; box-shadow: 0 4px 10px rgba(0,0,0,0.5);" data-i18n="slide2_btn">Přejít na Rafty ONTARIO</span>
+                </div>
+            </a>
+        </div>
+        <div class="slider-dots">
+            <span class="dot active" onclick="setSlide(0)"></span>
+            <span class="dot" onclick="setSlide(1)"></span>
+        </div>
+    </section>
+
+    <section class="reservation-wrapper">
+        <div class="reservation-container">
+            <div class="reservation-box">
+                
+                <div class="form-section">
+                    <div class="reservation-header">
+                        <h3 class="text-center" data-i18n="form_title">Zarezervujte si svou jízdu z Kleti</h3>
+                        <p class="text-center" data-i18n="form_subtitle">Vyplňte formulář níže a my vám koloběžky připravíme.</p>
+                    </div>
+                    
+                    <form id="rezervaceForm" class="advanced-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="jmeno" data-i18n="form_jmeno">Jméno a příjmení</label>
+                                <input type="text" id="jmeno" name="jmeno" required data-i18n-placeholder="form_jmeno_ph" placeholder="Např. Jan Novák">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="email" data-i18n="form_email">E-mail</label>
+                                <input type="email" id="email" name="email" required data-i18n-placeholder="form_email_ph" placeholder="vas@email.cz">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="telefon" data-i18n="form_telefon">Telefonní číslo</label>
+                                <div class="phone-input-group">
+                                    <select id="tel_predvolba" name="predvolba">
+                                        <option value="+420" selected>+420 (CZ)</option>
+                                        <option value="+421">+421 (SK)</option>
+                                        <option value="+43">+43 (AT)</option>
+                                        <option value="+49">+49 (DE)</option>
+                                    </select>
+                                    <input type="tel" id="telefon" name="telefon" required data-i18n-placeholder="form_telefon_ph" placeholder="123 456 789" pattern="[0-9\s]+">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="trasa" data-i18n="form_trasa">Cílová trasa</label>
+                                <select id="trasa" name="trasa" required>
+                                    <option value="" disabled selected data-i18n="form_trasa_ph">-- Vyberte cíl --</option>
+                                    <option value="krumlov">Český Krumlov</option>
+                                    <option value="zlata_koruna">Zlatá Koruna</option>
+                                    <option value="krasetin">Krasetín</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="datum" data-i18n="form_datum">Datum jízdy</label>
+                                <input type="date" id="datum" name="datum" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="cas"><i class="far fa-clock text-red" style="margin-right: 5px;"></i>Předpokládaný čas</label>
+                                <input type="time" id="cas" name="cas" class="form-input" min="08:00" max="17:00" required>
+                                <small class="text-muted" style="display:block; margin-top:5px;">možné od 8:00-17:00</small>
+                            </div>
+                        </div>
+
+                        <div class="form-row scooters-row">
+                            <div class="form-group">
+                                <label data-i18n="form_dospele">Dospělé koloběžky</label>
+                                <input type="number" id="pocet_dospele" name="pocet_dospele" min="0" value="0">
+                                <small class="price-label">
+                                    <span class="skeleton-text"></span>
+                                    <span class="real-price skeleton-hidden">240 Kč / ks</span>
+                                </small>
+                            </div>
+                            <div class="form-group">
+                                <label data-i18n="form_stredni">Střední koloběžky</label>
+                                <input type="number" id="pocet_stredni" name="pocet_stredni" min="0" value="0">
+                                <small class="price-label">
+                                    <span class="skeleton-text"></span>
+                                    <span class="real-price skeleton-hidden">240 Kč / ks</span>
+                                </small>
+                            </div>
+                            <div class="form-group">
+                                <label data-i18n="form_detske">Dětské koloběžky</label>
+                                <input type="number" id="pocet_detske" name="pocet_detske" min="0" value="0">
+                                <small class="price-label">
+                                    <span class="skeleton-text"></span>
+                                    <span class="real-price skeleton-hidden">190 Kč / ks</span>
+                                </small>
+                            </div>
+                        </div>
+
+                        <div class="form-row full-width">
+                            <div class="form-group vyvoz-group-container">
+                                <div class="checkbox-group">
+                                    <input type="checkbox" id="vyvoz" name="vyvoz">
+                                    <label for="vyvoz" data-i18n="form_vyvoz_check">Mám zájem o vývoz mikrobusem na Kleť</label>
+                                </div>
+                                <div class="vyvoz-osoby-group" id="vyvoz_osoby_container" style="display: none;">
+                                    <label for="vyvoz_osob" data-i18n="form_vyvoz_osoby">Počet osob (min. 2):</label>
+                                    <input type="number" id="vyvoz_osob" name="vyvoz_osob" min="2" max="15" value="2">
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="poznamka" data-i18n="form_poznamka">Poznámka (volitelné)</label>
+                                <textarea id="poznamka" name="poznamka" rows="3" data-i18n-placeholder="form_poznamka_ph" placeholder="Zde nám můžete nechat vzkaz nebo speciální požadavek..."></textarea>
+                            </div>
+                            
+                            <div class="form-group" style="margin-top: -10px;">
+                                <label for="promo_kod" data-i18n="form_promo">Vložit promo kód</label>
+                                <input type="text" id="promo_kod" name="promo_kod" data-i18n-placeholder="form_promo_ph" placeholder="Zadejte 10místný kód">
+                            </div>
+                        </div>
+                            <div style="margin-bottom: 20px; display: flex; justify-content: center;">
+                            <div class="cf-turnstile" data-sitekey="1x00000000000000000000AA"></div>
+                        </div>
+                        <div class="form-row submit-row">
+                            <button type="submit" class="btn-submit" data-i18n="btn_odeslat">Odeslat rezervaci</button>
+                        </div>
+                    </form>
+                    <div id="vysledekRezervace" class="status-zprava"></div>
+                </div>
+
+                <div class="summary-section">
+                    <h4 class="text-center" style="width: 100%;" data-i18n="sum_title">Souhrn rezervace</h4>
+                    
+                    <div class="summary-details">
+                        <p><strong data-i18n="sum_jmeno">Jméno:</strong> <span id="sum_jmeno">-</span></p>
+                        <p><strong data-i18n="sum_email">E-mail:</strong> <span id="sum_email">-</span></p>
+                        <p><strong data-i18n="sum_telefon">Telefon:</strong> <span id="sum_telefon">-</span></p>
+                        <p><strong data-i18n="sum_trasa">Trasa:</strong> <span id="sum_trasa">-</span></p>
+                        <p><strong data-i18n="sum_datum">Datum:</strong> <span id="sum_datum">-</span></p>
+                    </div>
+
+                    <div class="summary-items">
+                        <div class="summary-item" id="sum_item_dospele" style="display:none;">
+                            <span><span data-i18n="sum_dospele">Dospělé</span> (<span id="sum_qty_dospele">0</span>x)</span>
+                            <span id="sum_price_dospele">0 Kč</span>
+                        </div>
+                        <div class="summary-item" id="sum_item_stredni" style="display:none;">
+                            <span><span data-i18n="sum_stredni">Střední</span> (<span id="sum_qty_stredni">0</span>x)</span>
+                            <span id="sum_price_stredni">0 Kč</span>
+                        </div>
+                        <div class="summary-item" id="sum_item_detske" style="display:none;">
+                            <span><span data-i18n="sum_detske">Dětské</span> (<span id="sum_qty_detske">0</span>x)</span>
+                            <span id="sum_price_detske">0 Kč</span>
+                        </div>
+                        <div class="summary-item" id="sum_item_helmy" style="display:none;">
+                            <span><span data-i18n="sum_helmy">Ochranné přilby</span> (<span id="sum_qty_helmy">0</span>x)</span>
+                            <span style="color: #10b981; font-weight: bold;">ZDARMA</span>
+                        </div>
+                        <div class="summary-item" id="sum_item_zamky" style="display:none;">
+                            <span><span data-i18n="sum_zamky">Zámky ke koloběžkám</span></span>
+                            <span style="color: #10b981; font-weight: bold;">ZDARMA</span>
+                        </div>
+                        <div class="summary-item" id="sum_item_vyvoz" style="display:none;">
+                            <span><span data-i18n="sum_vyvoz">Vývoz</span> (<span id="sum_qty_vyvoz">0</span> <span data-i18n="sum_osob">osob</span>)</span>
+                            <span id="sum_price_vyvoz">0 Kč</span>
+                        </div>
+                    </div>
+
+                    <div class="summary-total">
+                        <span data-i18n="sum_celkem">Celková cena:</span>
+                        <span id="sum_total_price" class="text-red">0 Kč</span>
+                    </div>
+                    <small class="summary-note" data-i18n="sum_note">* Platba probíhá na místě v hotovosti nebo kartou.</small>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <main class="dark-section">
+        <div class="container">
+            <div class="intro-text text-center">
+                <p data-i18n="txt_intro">Přijďte se k nám svézt na koloběžce z Kleti a projeďte se v CHKO Blanský les, zažijete nezapomenutelnou jízdu s převýšením až 630 metrů.</p>
+            </div>
+
+            <div class="content-split-section" id="o-nas">
+                <div class="video-half">
+                    <div class="video-container">
+                        <iframe src="https://www.youtube.com/embed/fH5uBG8qLdY" title="Nezapomenutelný sjezd na koloběžce" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+                    </div>
+                </div>
+                
+                <div class="text-half">
+                    <div class="info-block">
+                        <h3 class="text-center" style="width: 100%;" data-i18n="txt_jak_title">Jak probíhá půjčení koloběžek</h3>
+                        <p class="text-center" data-i18n="txt_jak_1">Náš stánek se nachází přímo pod rozhlednou vedle vchodu do restaurace na vrcholu Kleti. K zapůjčení koloběžek je potřeba Váš občanský průkaz a souhlas s jízdou na vlastní nebezpečí. Poté dojde k předání helmy, podrobnému vysvětlení trasy a bezpečné jízdy na koloběžce s praktickými ukázkami. Poté si přebíráte koloběžky a sjíždíte do cíle.</p>
+                        <p class="highlight-text text-center mt-3" data-i18n="txt_jak_2">Mladší děti ve věku 5-8 let, které nezvládnou samostatnou jízdu, mohou jet v doprovodu rodiče na jedné koloběžce.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="content-split-section">
+                <div class="text-half">
+                    <div class="info-block">
+                        <h3 class="text-center" style="width: 100%;" data-i18n="txt_proc_title">Proč si půjčit koloběžky z Kleti</h3>
+                        <p class="text-center" data-i18n="txt_proc_1">Jsme nejstarší půjčovna koloběžek v Čechách. Koloběžkový sjezd provozujeme od roku 2008. Jako jediná oficiální půjčovna působíme na Kleti. Máme mnoho zkušeností s půjčováním koloběžek jednotlivcům i skupinám až 80 osob, školními výlety a dalšími akcemi. Individuálním přístupem vám předáváme své zkušenosti s jízdou na koloběžce, aby byla zajištěna maximální bezpečnost na trase, a vy jste si užili sjezd naplno.</p>
+                    </div>
+                </div>
+                
+                <div class="models-half">
+                    <h3 class="text-center" style="width: 100%;" data-i18n="mod_title">Naše modely koloběžek</h3>
+                    
+                    <div class="scooter-model">
+                        <img src="obrazky/kolobezka-kostka-mushing-max-g6.jpg" alt="Dospělá koloběžka" loading="lazy" onerror="this.src='https://placehold.co/150x150/ffffff/333333?text=Dospela'">
+                        <div class="scooter-model-info">
+                            <h4 class="text-center" data-i18n="mod_d_title">Dospělá koloběžka</h4>
+                            <p class="text-center" data-i18n="mod_d_desc">Ideální do terénu a na nerovné plochy od asfaltu přes šotolinu až po písek. Odpružená vidlice, široké pneu.</p>
+                            <ul>
+                                <li><strong data-i18n="mod_vaha">Hmotnost:</strong> 12,5 kg</li>
+                                <li><strong data-i18n="mod_nosnost">Nosnost:</strong> 150 kg</li>
+                                <li><strong data-i18n="mod_kola">Kola (Přední/Zadní):</strong> 26" / 20"</li>
+                                <li><strong data-i18n="mod_rozmery">Rozměry (D x V):</strong> 1780 mm x 1120 mm</li>
+                                <li><strong data-i18n="mod_naslap">Délka nášlapu:</strong> 440 mm</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="scooter-model">
+                        <img src="obrazky/229_01.jpg" alt="Střední koloběžka" loading="lazy" onerror="this.src='https://placehold.co/150x150/ffffff/333333?text=Stredni'">
+                        <div class="scooter-model-info">
+                            <h4 class="text-center" data-i18n="mod_s_title">Střední koloběžka</h4>
+                            <p class="text-center" data-i18n="mod_s_desc">Ideální do terénu a na nerovné plochy od asfaltu přes šotolinu až po písek. Univerzální model.</p>
+                            <ul>
+                                <li><strong data-i18n="mod_vaha">Hmotnost:</strong> 10,1 kg</li>
+                                <li><strong data-i18n="mod_nosnost">Nosnost:</strong> 160 kg</li>
+                                <li><strong data-i18n="mod_vyska">Výška jezdce:</strong> 160 – 190 cm</li>
+                                <li><strong data-i18n="mod_ram">Rám:</strong> Hliník</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="scooter-model">
+                        <img src="obrazky/1726_01.jpg" alt="Dětská koloběžka" loading="lazy" onerror="this.src='https://placehold.co/150x150/ffffff/333333?text=Detska'">
+                        <div class="scooter-model-info">
+                            <h4 class="text-center" data-i18n="mod_kid_title">Dětská koloběžka</h4>
+                            <p class="text-center" data-i18n="mod_kid_desc">Ideální pro kombinaci terénu a asfaltu. Hravý stroj pro "velké děti" a samozřejmě i ty menší.</p>
+                            <ul>
+                                <li><strong data-i18n="mod_vaha">Hmotnost:</strong> 8,9 kg</li>
+                                <li><strong data-i18n="mod_nosnost">Nosnost:</strong> 120 kg</li>
+                                <li><strong data-i18n="mod_vyska">Výška jezdce:</strong> 120 – 185 cm</li>
+                                <li><strong data-i18n="mod_ram">Rám:</strong> Ocelové šasi</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="trasy-section" id="trasy">
+                <h2 class="section-title text-center" data-i18n="nav_trasy">Naše Trasy</h2>
+                <div class="trasy-container">
+                    <div class="trasy-sidebar">
+                        <h3 style="color: white; margin-bottom: 15px; font-size: 1.2rem;" data-i18n="trasy_vyber">Vyberte si cíl sjezdu:</h3>
+                        
+                        <button class="route-btn active" onclick="showRoute('krumlov', event)">Český Krumlov (cca 11 km)</button>
+                        <button class="route-btn" onclick="showRoute('krasetin', event)">Krasetín (cca 8 km)</button>
+                        <button class="route-btn" onclick="showRoute('zlata_koruna', event)">Zlatá Koruna (cca 15 km)</button>
+                        
+                        <div class="gps-box">
+                            <p style="color: #bbb; font-size: 0.85rem; margin-bottom: 12px; line-height: 1.4;" data-i18n="trasy_gps_info">Ztratili jste se? Zapněte si sledování polohy a podívejte se, kde přesně se nacházíte vůči vyznačené trase.</p>
+                            <button class="btn-gps" id="btn-locate"><i class="fas fa-crosshairs"></i> <span data-i18n="trasy_gps_btn">Ukázat mou polohu</span></button>
+                        </div>
+
+                        <div class="offline-warning-box">
+                            <h4 style="color: #ef4444; margin-bottom: 8px;"><i class="fas fa-exclamation-triangle"></i> <span data-i18n="trasy_offline_title">Slabý signál na trase!</span></h4>
+                            <p style="color: #ccc; font-size: 0.85rem; line-height: 1.4;" data-i18n="trasy_offline_text">V lese a po cestě často vypadává internet. Doporučujeme kliknout na tlačítko níže, otevřít si mapu v aplikaci Mapy.cz a trasu si uložit pro offline použití.</p>
+                        </div>
+
+                        <div class="external-nav-box" id="external-nav-box">
+                            <a href="https://mapy.cz/s/gahunekoba" id="mapy-cz-link" target="_blank" class="btn-mapy-cz-pretty">
+                                <img src="https://api.mapy.cz/img/api/logo.png" alt="Mapy.cz" loading="lazy">
+                                <span data-i18n="trasy_btn_mapy">Otevřít navigaci v Mapy.cz</span>
+                            </a>
+                        </div>
+                    </div>
+                    
+                    <div class="trasy-map-wrapper">
+                        <div id="trasyMap"></div>
+                        <div class="elevation-wrapper">
+                            <canvas id="elevationChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="aktuality-section" id="aktuality">
+                <h2 class="section-title" data-i18n="akt_title">Aktuality a Počasí z Kleti</h2>
+                
+                <style>
+                    .aktuality-grid-side-by-side { display: grid; grid-template-columns: 1.25fr 1fr; gap: 30px; align-items: start; margin-top: 20px; }
+                    .weather-embed-container iframe { width: 100%; height: 700px; border-radius: 8px; }
+                    .video-embed-container { aspect-ratio: 16 / 9; width: 100%; display: flex; justify-content: center; align-items: center; border-radius: 8px; overflow: hidden; background: #000; }
+                    .video-embed-container video { width: 100%; height: 100%; object-fit: cover; }
+                    @media (max-width: 1024px) { .aktuality-grid-side-by-side { grid-template-columns: 1fr; } }
+                </style>
+
+                <div class="aktuality-grid-side-by-side">
+                    <div class="aktuality-card weather-card">
+                        <h3 class="text-center" style="margin-bottom: 15px;" data-i18n="akt_pocasi">Počasí</h3>
+                        <div class="weather-embed-container">
+                            <iframe src="https://wx.klet.com/meteo.html" frameborder="0" scrolling="auto" loading="lazy"></iframe>
+                        </div>
+                    </div>
+                    
+                    <div class="aktuality-card video-card">
+                        <h3 class="text-center" style="margin-bottom: 15px;" data-i18n="akt_kamera">Živý přenos</h3>
+                        <div class="video-embed-container">
+                            <video id="hls-live" class="hls-video" controls="" autoplay="" muted="" playsinline="" preload="none" crossorigin="anonymous" src="https://stream.klet.com/stream/index.m3u8" data-origwidth="0" data-origheight="0"></video>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="klet-section" id="klet">
+                <h2 class="section-title" data-i18n="klet_title">Co nabízí vrchol Kleť (1084 m n.m.)</h2>
+                <div class="klet-grid">
+                    <div class="klet-card">
+                        <i class="fas fa-tower-observation"></i>
+                        <h4 data-i18n="klet_rozhledna_t">Rozhledna Josefova věž</h4>
+                        <p data-i18n="klet_rozhledna_d">Nejstarší kamenná rozhledna v Čechách (z roku 1822). Je otevřena 24 hodin denně přes turniket. Nabízí unikátní výhled až na Alpy.</p>
+                    </div>
+                    <div class="klet-card">
+                        <i class="fas fa-house-chimney"></i>
+                        <h4 data-i18n="klet_chata_t">Tereziina chata</h4>
+                        <p data-i18n="klet_chata_d">Horská chata s výbornou restaurací a ubytováním vybudovaná v roce 1925. V sezóně je obvykle otevřena denně pro načerpání sil.</p>
+                    </div>
+                    <div class="klet-card">
+                        <i class="fas fa-meteor"></i>
+                        <h4 data-i18n="klet_hvezda_t">Hvězdárna Kleť</h4>
+                        <p data-i18n="klet_hvezda_d">Světově známá observatoř věnující se sledování planetek a komet. Pro veřejnost pořádá v létě a o vybraných víkendech prohlídky.</p>
+                    </div>
+                    <div class="klet-card">
+                        <i class="fas fa-tram"></i>
+                        <h4 data-i18n="klet_lanovka_t">Lanovka a Vysílač</h4>
+                        <p data-i18n="klet_lanovka_d">Kromě 180m vysokého vysílače zde končí i sedačková lanovka z Krasetína, která funguje od roku 1961 (jízda trvá 15 minut).</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pricing-section" id="cenik">
+                <div class="pricing-header">
+                    <h2 class="text-center" data-i18n="nav_cenik">CENÍK</h2>
+                </div>
+                <div class="pricing-content">
+                    <p class="text-center mb-4" data-i18n="cen_desc">V uvedených cenách je zahrnuto půjčení koloběžky, ochranné přilby a mapy.</p>
+                    
+                    <table class="modern-table">
+                        <thead>
+                            <tr>
+                                <th colspan="2" class="text-center" data-i18n="cen_stejna">Cena je stejná pro všechny</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td data-i18n="cen_dospela">Dospělá osoba (velká koloběžka):</td>
+                                <td>
+                                    <span class="skeleton-text"></span>
+                                    <strong id="price_table_dospele" class="real-price skeleton-hidden">240 Kč</strong>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td data-i18n="cen_stredni">Dospělá osoba (střední koloběžka):</td>
+                                <td>
+                                    <span class="skeleton-text"></span>
+                                    <strong id="price_table_stredni" class="real-price skeleton-hidden">240 Kč</strong>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td data-i18n="cen_dite">Dítě do 10-ti let (dětská koloběžka):</td>
+                                <td>
+                                    <span class="skeleton-text"></span>
+                                    <strong id="price_table_detske" class="real-price skeleton-hidden">190 Kč</strong>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <p class="text-center my-4" data-i18n="cen_skupiny">Pro větší skupinu, školní výlet a firemní teambuilding (minimálně 15 koloběžek) je možná individuální kalkulace ceny včetně skupinové slevy.<br>V případu zájmu je možné si domluvit zkušený doprovod na koloběžce.</p>
+
+                    <table class="modern-table">
+                        <thead>
+                            <tr>
+                                <th colspan="2" class="text-center" data-i18n="cen_vyvoz_t">Je možné objednat si také vývoz mikrobusem na Kleť.<br><small>Cena je uváděna pro 1 osobu!</small></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td style="color: #d90429; font-weight: bold;"><span data-i18n="cen_2os">2 osoby</span>*</td>
+                                <td>
+                                    <span class="skeleton-text"></span>
+                                    <span id="label-vyvoz-2" class="real-price skeleton-hidden">240 Kč / osoba</span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td data-i18n="cen_3os">3 osoby</td>
+                                <td>
+                                    <span class="skeleton-text"></span>
+                                    <span id="label-vyvoz-3" class="real-price skeleton-hidden">220 Kč / osoba</span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td data-i18n="cen_4os">4 osoby</td>
+                                <td>
+                                    <span class="skeleton-text"></span>
+                                    <span id="label-vyvoz-4" class="real-price skeleton-hidden">190 Kč / osoba</span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td data-i18n="cen_5os">5 - 15 osob</td>
+                                <td>
+                                    <span class="skeleton-text"></span>
+                                    <span id="label-vyvoz-5" class="real-price skeleton-hidden">160 Kč / osoba</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <p class="text-red text-center mt-2"><small data-i18n="cen_vyvoz_min">* vývoz lze objednat minimálně pro 2 osoby</small></p>
+                    
+                    <p class="text-center mt-4 text-small" data-i18n="cen_info_1">Vývoz lze objednat z cílových stanic tras – z Českého Krumlova, Zlaté Koruny a Krasetína. Vývoz je vždy v 10:00, pro maximálně 8 osob a lze objednat v jakémkoli měsíci vyjma června.</p>
+                    <p class="text-center mt-4 text-small" data-i18n="cen_info_2">Koloběžku si můžete zapůjčit i na celý den za 350 Kč. Koloběžka je vhodný prostředek na projížďku historickým centrem města a okolí.</p>
+                    <hr class="dark-hr" style="margin: 30px 0; border-color: #333;">
+                    <p class="text-center text-small" style="color: #999;" data-i18n="cen_info_3">Ceny výletů z jiných míst a kombinované výlety ve spolupráci s půjčovnou lodí a raftů ONTARIO Vám budou obratem zaslány podle Vašich konkrétních požadavků.</p>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <section class="partners">
+        <div class="container text-center">
+            <h3 data-i18n="footer_part">PARTNEŘI</h3>
+            <div class="partner-logos">
+                <a href="https://x291lg2h-5500.euw.devtunnels.ms/index.html" target="_blank" rel="noopener noreferrer">
+                    <img src="obrazky/ontario.png" alt="Ontario Rafty" loading="lazy" onerror="this.src='https://placehold.co/200x80/e0e0e0/333333?text=ONTARIO'">
+                </a>
+                <a href="https://www2.kemp-krumlov.cz/" target="_blank" rel="noopener noreferrer">
+                    <img src="obrazky/logo_kemp_krumlov_200.png" alt="Kemp Krumlov" loading="lazy" onerror="this.src='https://placehold.co/200x80/e0e0e0/333333?text=KEMP+KRUMLOV'">
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <footer class="site-footer" id="kontakt">
+        <div class="container">
+            <div class="footer-grid">
+                
+                <div class="footer-contact-info">
+                    <h3 data-i18n="footer_kon_t">Kontakt a Provoz</h3>
+                    <p><strong data-i18n="footer_kon_1">Provozní doba:</strong> <span data-i18n="footer_kon_1b">Duben – říjen</span></p>
+                    <p style="margin-bottom: 25px; color: #999; font-size: 0.9rem; line-height: 1.5;" data-i18n="footer_kon_2">
+                        Provoz je řízen podle příznivosti počasí a předchozích rezervací. V případě zájmu o půjčení nás prosím kontaktujte. Na telefonický dotaz Vám rádi podáme informace o aktuálních podmínkách a provozu.
+                    </p>
+                    
+                    <p><i class="fas fa-phone"></i> <strong data-i18n="footer_tel">Telefon:</strong> +420 602 493 522</p>
+                    <p><i class="fas fa-envelope"></i> <strong data-i18n="footer_mail">E-mail:</strong> info@kolobezky-klet.cz</p>
+                    
+                    <h4 style="color: white; margin-top: 25px; margin-bottom: 5px;" data-i18n="footer_prov">Provozovatel:</h4>
+                    <p>Natálie Benešová<br>IČ: 08878170</p>
+                </div>
+                
+                <div class="footer-map">
+                    <h3 style="margin-bottom: 20px; border-bottom: 2px solid var(--primary-red); display: inline-block; padding-bottom: 5px;">
+                        <a href="https://www.google.com/maps/place/Kolob%C4%9B%C5%BEky+Kle%C5%A5/@48.8190771,14.3266464,18.44z/data=!4m6!3m5!1s0x47735d4531ec0181:0xef260307bb75c3e9!8m2!3d48.8190932!4d14.3263298!16s%2Fg%2F11j7f02hs4?hl=cs&entry=ttu&g_ep=EgoyMDI2MDYxMC4wIKXMDSoASAFQAw%3D%3D" target="_blank" style="color: white; text-decoration: none;"><span data-i18n="footer_map">Kde nás najdete</span> <i class="fas fa-external-link-alt" style="font-size: 0.7em; margin-left: 5px;"></i></a>
+                    </h3>
+                    <div class="map-container">
+                        <iframe src="https://maps.google.com/maps?q=48.8190932,14.3263298+(Kolob%C4%9B%C5%BEky%20Kle%C5%A5)&z=18&output=embed" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                    </div>
+                </div>
+
+            </div>
+            
+            <div class="footer-bottom">
+                <p><span data-i18n="footer_copy">Všechna práva vyhrazena</span> <span class="text-red">kolobezky-krumlov.cz</span> 2013/2026</p>
+            </div>
+        </div>
+    </footer>
+
+    <div id="promo-popup" class="promo-popup-overlay hidden">
+        <div class="promo-popup-box">
+            <button class="promo-close-btn" id="promo-close">×</button>
+            <div class="promo-popup-content">
+                <div class="promo-image" style="background-image: url('https://images.unsplash.com/photo-1534008897995-27a23e859048?q=80&w=1000&auto=format&fit=crop');">
+                </div>
+                <div class="promo-text">
+                    <span class="promo-badge" data-i18n="promo_badge">Náš tip na výlet</span>
+                    <h3 data-i18n="promo_title">Zkuste to i po vodě!</h3>
+                    <p data-i18n="promo_text">Sjeli jste Kleť a přemýšlíte, co dál? Naskočte na raft a užijte si Český Krumlov z hladiny Vltavy. S našimi partnery z ONTARIO to je nezapomenutelný zážitek.</p>
+                    <a href="https://x291lg2h-5500.euw.devtunnels.ms/index.html" class="btn-primary promo-btn" target="_blank"><span data-i18n="promo_btn">Přejít na Rafty ONTARIO</span> <i class="fas fa-arrow-right"></i></a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="sticky-promo-bar" class="sticky-promo-bar">
+        <div class="sticky-promo-content">
+            <span class="sticky-icon">🚣</span>
+            <span data-i18n="sticky_text" class="sticky-text">K rezervaci získáte 15% slevu na jednodenní nebo noční rafting s ONTARIO!</span>
+            <a href="https://x291lg2h-5500.euw.devtunnels.ms/index.html" target="_blank" class="btn-primary sticky-btn" data-i18n="sticky_btn">Chci slevu na raft</a>
+        </div>
+        <button id="sticky-close" class="sticky-close">×</button>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>

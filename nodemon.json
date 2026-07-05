@@ -1,0 +1,3 @@
+{
+  "ignore": ["backend/**/*.db", "node_modules/**", ".cursor/**"]
+}
