@@ -659,7 +659,13 @@ document.addEventListener('DOMContentLoaded', async () => {
         document.getElementById('int-step-3').classList.add('hidden');
         document.getElementById('int-jmeno').value = '';
         document.getElementById('int-email').value = '';
+        document.getElementById('int-telefon').value = '';
         document.getElementById('int-op').value = '';
+        document.getElementById('int-dospele').value = '0';
+        document.getElementById('int-stredni').value = '0';
+        document.getElementById('int-detske').value = '0';
+        document.getElementById('int-helmy').value = '0';
+        document.getElementById('int-zamky').value = '0';
         window.intScannedKody = [];
         document.getElementById('int-scanned-codes').innerText = 'Zatím nenaskenováno.';
     });
