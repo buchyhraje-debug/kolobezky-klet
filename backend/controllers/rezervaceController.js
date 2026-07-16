@@ -1002,7 +1002,7 @@ exports.obnovitZHistorie = async (req, res) => {
 };
 
 exports.vydatKolobezky = async (req, res) => {
-    const { orderId, podpis_zakaznika, helmy, zamky, cislo_op, naskenovane_kolobezky } = req.body;
+    const { orderId, podpis_zakaznika, helmy, zamky, cislo_op, naskenovane_kolobezky, telefon, email } = req.body;
     try {
         const existujeVKvyzvednuti = await req.db('k_vyzvednuti').where({ orderId: orderId }).first();
         if (existujeVKvyzvednuti) {
@@ -1049,6 +1049,14 @@ exports.vydatKolobezky = async (req, res) => {
 
         let upData = { helmy: parseInt(helmy) || 0, zamky: parseInt(zamky) || 0, cislo_op: encryptPII(xss(cislo_op)) || null, poznamka: novaPoznamka.trim() };
 
+        // Uložit doplněné údaje zaměstnancem
+        if (telefon && telefon.trim()) {
+            upData.telefon = encryptPII(xss(telefon));
+        }
+        if (email && email.trim()) {
+            upData.email = encryptPII(xss(email));
+        }
+
         if (podpis_zakaznika) {
             const uploadDir = path.join(__dirname, '../../public/uploads/podpisy');
             if (!fs.existsSync(uploadDir)) await fs.promises.mkdir(uploadDir, { recursive: true });
@@ -1070,7 +1078,10 @@ exports.vydatKolobezky = async (req, res) => {
         
         if (global.triggerSSEUpdate) global.triggerSSEUpdate();
         res.json({ uspech: true });
-    } catch (error) { res.status(500).json({ chyba: "Chyba při vydávání." }); }
+    } catch (error) { 
+        console.error('Chyba v vydatKolobezky:', error);
+        res.status(500).json({ chyba: "Chyba při vydávání." }); 
+    }
 };
 
 exports.vratitKolobezky = async (req, res) => {
@@ -1439,6 +1450,8 @@ exports.vytvoritInterni = async (req, res) => {
 
         if (trasa === 'krasetin' || trasa === 'zlata_koruna') {
             await req.db('planovani').insert({ orderId: novaRezervaceId, planDate: datum, zona: `${req.user.jmeno}-odpo`, slot: 'odpo', username: req.user.jmeno });
+        } else if (trasa === 'krumlov') {
+            await req.db('planovani').insert({ orderId: novaRezervaceId, planDate: datum, zona: 'krumlov', slot: 'celoden', username: req.user.jmeno });
         }
 
         if (global.sendWebPush) global.sendWebPush({ title: "Interní Vytvoření/Výdej", body: `Vytvořena rezervace #${novaRezervaceId}`, url: "/login.html" }, 'admin');

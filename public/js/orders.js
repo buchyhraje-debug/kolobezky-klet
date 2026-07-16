@@ -683,6 +683,44 @@ window.otevritVydatModalPuvodni = function(orderId) {
     if(document.getElementById('vydat-helmy')) document.getElementById('vydat-helmy').value = 0;
     if(document.getElementById('vydat-zamky')) document.getElementById('vydat-zamky').value = 0;
     if(document.getElementById('vydat-op')) document.getElementById('vydat-op').value = '';
+    if(document.getElementById('vydat-telefon')) document.getElementById('vydat-telefon').value = '';
+    if(document.getElementById('vydat-email')) document.getElementById('vydat-email').value = '';
+    
+    // Zkontrolovat chybějící údaje
+    const obj = typeof databazeObjednavek !== 'undefined' ? databazeObjednavek.find(o => Number(o.id) === Number(orderId)) : null;
+    const chybejiciSekce = document.getElementById('vydat-chybejici-sekce');
+    const boxTelefon = document.getElementById('box-vydat-telefon');
+    const boxEmail = document.getElementById('box-vydat-email');
+    
+    if (chybejiciSekce && boxTelefon && boxEmail) {
+        chybejiciSekce.classList.add('hidden');
+        boxTelefon.classList.add('hidden');
+        boxEmail.classList.add('hidden');
+        
+        if (obj) {
+            let maChebi = false;
+            
+            // Kontrola telefonu
+            if (!obj.telefon || obj.telefon === 'Nezadáno' || obj.telefon.trim() === '') {
+                boxTelefon.classList.remove('hidden');
+                maChebi = true;
+            } else {
+                document.getElementById('vydat-telefon').value = obj.telefon;
+            }
+            
+            // Kontrola emailu
+            if (!obj.email || obj.email === 'nezadano@email.cz' || obj.email.trim() === '') {
+                boxEmail.classList.remove('hidden');
+                maChebi = true;
+            } else {
+                document.getElementById('vydat-email').value = obj.email;
+            }
+            
+            if (maChebi) {
+                chybejiciSekce.classList.remove('hidden');
+            }
+        }
+    }
     
     setTimeout(() => {
         const canvas = document.getElementById('signature-pad');
@@ -755,6 +793,24 @@ document.addEventListener('DOMContentLoaded', () => {
                 return window.showNotification('Zákazník se musí podepsat!', 'error');
             }
 
+            // Zkontrolovat chybějící údaje
+            const chybejiciSekce = document.getElementById('vydat-chybejici-sekce');
+            const telefon = document.getElementById('vydat-telefon').value.trim();
+            const email = document.getElementById('vydat-email').value.trim();
+            
+            if (!chybejiciSekce.classList.contains('hidden')) {
+                // Formulář je viditelný, takže jsou chybějící údaje
+                const boxTelefon = document.getElementById('box-vydat-telefon');
+                const boxEmail = document.getElementById('box-vydat-email');
+                
+                if (!boxTelefon.classList.contains('hidden') && !telefon) {
+                    return window.showNotification('Prosím, vyplňte telefonní číslo!', 'error');
+                }
+                if (!boxEmail.classList.contains('hidden') && !email) {
+                    return window.showNotification('Prosím, vyplňte e-mail!', 'error');
+                }
+            }
+
             const skenovaneKody = (typeof universalScannedCodes !== 'undefined' && universalScannedCodes.length > 0) 
                                   ? universalScannedCodes 
                                   : (window.intScannedKody || []);
@@ -770,7 +826,9 @@ document.addEventListener('DOMContentLoaded', () => {
                     zamky: parseInt(document.getElementById('vydat-zamky').value) || 0,
                     cislo_op: op,
                     podpis_zakaznika: window.signaturePadInstance ? window.signaturePadInstance.toDataURL() : null,
-                    naskenovane_kolobezky: skenovaneKody
+                    naskenovane_kolobezky: skenovaneKody,
+                    telefon: telefon || undefined,
+                    email: email || undefined
                 });
                 
                 window.showNotification('Koloběžky úspěšně vydány.');

@@ -307,3 +307,4 @@
 {"level":"info","message":"[DB AUDIT] buchy | PŘÍCHOD | Zaznamenán příchod (2026-07-16)","timestamp":"2026-07-16 11:16:01"}
 {"level":"info","message":"[DB AUDIT] buchy | ODCHOD | Zaznamenán odchod (směna #2)","timestamp":"2026-07-16 11:16:05"}
 {"level":"info","message":"[DB AUDIT] buchy | ÚPRAVA SMĚNY | Admin upravil časy u směny #2 uživatele buchy.","timestamp":"2026-07-16 11:16:25"}
+{"level":"info","message":"[DB AUDIT] buchy | PŘIHLÁŠENÍ - ÚSPĚCH | Úspěšné přihlášení. [IP: 37.188.196.80]","timestamp":"2026-07-16 14:59:00"}
