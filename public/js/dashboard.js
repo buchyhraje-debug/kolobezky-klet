@@ -658,14 +658,15 @@ document.addEventListener('DOMContentLoaded', async () => {
         document.getElementById('int-step-2').classList.add('hidden');
         document.getElementById('int-step-3').classList.add('hidden');
         document.getElementById('int-jmeno').value = '';
+        document.getElementById('int-email').value = '';
         document.getElementById('int-op').value = '';
         window.intScannedKody = [];
         document.getElementById('int-scanned-codes').innerText = 'Zatím nenaskenováno.';
     });
 
     document.getElementById('int-btn-to-step2')?.addEventListener('click', () => {
-        if (!document.getElementById('int-jmeno').value || !document.getElementById('int-op').value) {
-            return window.showNotification('Jméno a číslo OP jsou povinné!', 'error');
+        if (!document.getElementById('int-jmeno').value || !document.getElementById('int-op').value || !document.getElementById('int-email').value) {
+            return window.showNotification('Jméno, email a číslo OP jsou povinné!', 'error');
         }
         const reqD = parseInt(document.getElementById('int-dospele').value) || 0;
         const reqS = parseInt(document.getElementById('int-stredni').value) || 0;

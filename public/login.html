@@ -211,24 +211,28 @@
 
                 <div id="int-step-1" class="admin-panel-box">
                     <h3 class="admin-panel-title">1. Údaje o rezervaci a výbavě</h3>
-                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 20px;">
-                        <div class="form-group"><label>Jméno a příjmení *</label><input type="text" id="int-jmeno" class="form-input"></div>
-                        <div class="form-group"><label>E-mail</label><input type="email" id="int-email" class="form-input"></div>
-                        <div class="form-group"><label>Telefon</label><input type="text" id="int-telefon" class="form-input"></div>
-                        <div class="form-group"><label>Cílová trasa *</label>
-                            <select id="int-trasa" class="form-input">
-                                <option value="krasetin">Krasetín</option>
-                                <option value="krumlov">Český Krumlov</option>
-                                <option value="zlata_koruna">Zlatá Koruna</option>
-                            </select>
+                    <div style="display: grid; grid-template-columns: 1fr; gap: 15px; margin-bottom: 20px;">
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                            <div class="form-group"><label>Jméno a příjmení *</label><input type="text" id="int-jmeno" class="form-input"></div>
+                            <div class="form-group"><label>E-mail *</label><input type="email" id="int-email" class="form-input"></div>
                         </div>
-                        <div class="form-group"><label>Datum jízdy *</label><input type="date" id="int-datum" class="form-input"></div>
-                        <div class="form-group">
-                            <label>Předpokládaný čas</label>
-                            <input type="time" id="int-cas" min="08:00" max="17:00" class="form-input">
-                            <small style="display:block; margin-top:5px; color:#64748b;">možné od 8:00-17:00</small>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+                            <div class="form-group"><label>Telefon</label><input type="text" id="int-telefon" class="form-input"></div>
+                            <div class="form-group"><label>Cílová trasa *</label>
+                                <select id="int-trasa" class="form-input">
+                                    <option value="krasetin">Krasetín</option>
+                                    <option value="krumlov">Český Krumlov</option>
+                                    <option value="zlata_koruna">Zlatá Koruna</option>
+                                </select>
+                            </div>
+                            <div class="form-group"><label>Datum jízdy *</label><input type="date" id="int-datum" class="form-input"></div>
+                            <div class="form-group">
+                                <label>Předpokládaný čas</label>
+                                <input type="time" id="int-cas" min="08:00" max="17:00" class="form-input">
+                                <small style="display:block; margin-top:5px; color:#64748b;">možné od 8:00-17:00</small>
+                            </div>
+                            <div class="form-group"><label style="color:#ef4444;">Číslo OP *</label><input type="text" id="int-op" class="form-input"></div>
                         </div>
-                        <div class="form-group"><label style="color:#ef4444;">Číslo OP *</label><input type="text" id="int-op" class="form-input"></div>
                     </div>
 
                     <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 20px;">
