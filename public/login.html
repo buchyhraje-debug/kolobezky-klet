@@ -213,7 +213,11 @@
                     <h3 class="admin-panel-title">1. Údaje o rezervaci a výbavě</h3>
                     <div style="display: grid; grid-template-columns: 1fr; gap: 15px; margin-bottom: 20px;">
                         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
-                            <div class="form-group"><label>Jméno a příjmení *</label><input type="text" id="int-jmeno" class="form-input"></div>
+                            <div class="form-group" style="position: relative;">
+                                <label>Jméno a příjmení *</label>
+                                <input type="text" id="int-jmeno" class="form-input" autocomplete="off" placeholder="Začněte psát – nabídnou se minulé objednávky">
+                                <div id="int-suggestions-dropdown" class="hidden" style="position: absolute; top: 100%; left: 0; right: 0; background: white; border: 1px solid #e2e8f0; border-radius: 6px; max-height: 250px; overflow-y: auto; z-index: 100; box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin-top: 2px;"></div>
+                            </div>
                             <div class="form-group"><label>E-mail *</label><input type="email" id="int-email" class="form-input"></div>
                         </div>
                         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">

@@ -3,6 +3,136 @@
 window.intSignaturePad = null;
 window.intScannedKody = []; 
 
+window.formatTrasaLabel = (trasa) => ({
+    krasetin: 'Krasetín',
+    krumlov: 'Český Krumlov',
+    zlata_koruna: 'Zlatá Koruna'
+}[trasa] || trasa);
+
+window.renderPreviousOrderSuggestions = (dropdown, objednavky, applyFnName, showId = false, exactMatch = null) => {
+    if (!dropdown) return;
+    if (!objednavky?.length) {
+        dropdown.classList.add('hidden');
+        dropdown.innerHTML = '';
+        return;
+    }
+    const exactBanner = exactMatch ? `
+        <div onclick="${applyFnName}(${JSON.stringify(exactMatch).replace(/"/g, '&quot;')})"
+             style="padding: 10px 12px; background: linear-gradient(135deg, #ecfdf5, #d1fae5); border-bottom: 2px solid #34d399; cursor: pointer; font-size: 0.85rem; color: #065f46;">
+            <strong>👋 Vítejte zpět, ${exactMatch.jmeno}!</strong>
+            <span style="display: block; margin-top: 2px; font-size: 0.78rem;">Klikněte zde pro automatické doplnění údajů z minulé objednávky</span>
+        </div>
+    ` : '';
+    dropdown.innerHTML = `
+        <div style="padding: 8px 12px; background: #f0fdf4; border-bottom: 1px solid #bbf7d0; font-size: 0.8rem; color: #166534;">
+            <i class="fas fa-magic"></i> Nalezeny minulé objednávky – klikněte pro doplnění údajů
+        </div>
+    ` + exactBanner + objednavky.map(o => `
+        <div onclick="${applyFnName}(${JSON.stringify(o).replace(/"/g, '&quot;')})"
+             style="padding: 12px 15px; border-bottom: 1px solid #f1f5f9; cursor: pointer; transition: background 0.2s;"
+             onmouseover="this.style.background='#f0f9ff'"
+             onmouseout="this.style.background='white'">
+            <div style="font-weight: bold; color: #1e293b;">${showId ? `#${o.id} – ` : '✓ '}${o.jmeno}</div>
+            <small style="color: #64748b;">📧 ${o.email} | 📱 ${o.telefon}</small>
+            <small style="display: block; color: #94a3b8; margin-top: 3px;">
+                ${window.formatTrasaLabel(o.trasa)} • ${o.pocet_dospele}D + ${o.pocet_stredni}S + ${o.pocet_detske}K${o.datum ? ` • ${o.datum}` : ''}
+            </small>
+        </div>
+    `).join('');
+    dropdown.classList.remove('hidden');
+};
+
+window.setupPreviousOrderAutocomplete = function({ inputId, dropdownId, applyFnName, emailInputId, telefonInputId, usePublicFetch = false }) {
+    const input = document.getElementById(inputId);
+    const dropdown = document.getElementById(dropdownId);
+    if (!input || !dropdown) return;
+
+    let debounceTimer;
+
+    const fetchPrevious = async (params) => {
+        const qs = new URLSearchParams(params).toString();
+        if (usePublicFetch) {
+            const res = await fetch(`/api/rezervace/previous?${qs}`);
+            const data = await res.json();
+            return data.objednavky || [];
+        }
+        const data = await window.apiFetch(`/rezervace/previous?${qs}`);
+        return data.objednavky || [];
+    };
+
+    const findExactMatch = (objednavky, query) => {
+        if (!query || objednavky.length !== 1) return null;
+        const q = query.toLowerCase().trim();
+        const o = objednavky[0];
+        if (o.jmeno.toLowerCase().trim() === q) return o;
+        return null;
+    };
+
+    const search = (params, nameQuery = null) => {
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(async () => {
+            try {
+                const objednavky = await fetchPrevious(params);
+                const exact = nameQuery ? findExactMatch(objednavky, nameQuery) : null;
+                window.renderPreviousOrderSuggestions(dropdown, objednavky, applyFnName, !usePublicFetch, exact);
+            } catch (e) {
+                console.error('Chyba při hledání minulých objednávek:', e);
+            }
+        }, 300);
+    };
+
+    input.addEventListener('input', () => {
+        const value = input.value.trim();
+        if (value.length < 2) {
+            dropdown.classList.add('hidden');
+            return;
+        }
+        search({ jmeno: value }, value);
+    });
+
+    if (emailInputId) {
+        const emailInput = document.getElementById(emailInputId);
+        emailInput?.addEventListener('input', () => {
+            const value = emailInput.value.trim();
+            if (value.length < 4 || !value.includes('@')) return;
+            search({ email: value });
+        });
+    }
+
+    if (telefonInputId) {
+        const telefonInput = document.getElementById(telefonInputId);
+        telefonInput?.addEventListener('input', () => {
+            const digits = telefonInput.value.replace(/\D/g, '');
+            if (digits.length < 6) return;
+            search({ telefon: digits });
+        });
+    }
+
+    document.addEventListener('click', (e) => {
+        const inField = e.target.closest(`#${inputId}`) || e.target.closest(`#${dropdownId}`);
+        const inEmail = emailInputId && e.target.closest(`#${emailInputId}`);
+        const inTelefon = telefonInputId && e.target.closest(`#${telefonInputId}`);
+        if (!inField && !inEmail && !inTelefon) dropdown.classList.add('hidden');
+    });
+};
+
+window.applyAdminPreviousOrder = function(order) {
+    document.getElementById('adm-jmeno').value = order.jmeno;
+    document.getElementById('adm-email').value = order.email;
+    document.getElementById('adm-telefon').value = order.telefon;
+    if (order.trasa) document.getElementById('adm-trasa').value = order.trasa;
+    document.getElementById('adm-dospele').value = order.pocet_dospele || 0;
+    document.getElementById('adm-stredni').value = order.pocet_stredni || 0;
+    document.getElementById('adm-detske').value = order.pocet_detske || 0;
+    if (order.vyvoz) {
+        document.getElementById('adm-vyvoz').checked = true;
+        document.getElementById('adm-vyvoz-osob').value = order.vyvoz_osob || 2;
+    }
+    if (order.poznamka) document.getElementById('adm-poznamka').value = order.poznamka;
+    document.getElementById('adm-suggestions-dropdown')?.classList.add('hidden');
+    window.showNotification(`Údaje z objednávky #${order.id} doplněny ✨`, 'success');
+};
+
 window.zkusitZapnoutNotifikace = async function(uzPovoleno = false) {
     if (!('Notification' in window)) {
         console.warn("Tento prohlížeč nepodporuje notifikace.");
@@ -343,8 +473,12 @@ window.loginLocal = async function(jmeno, role, showMessage = false) {
                 </div>
                 <div class="admin-panel-box">
                     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 20px;">
-                        <div class="form-group"><label>Jméno a příjmení *</label><input type="text" id="adm-jmeno" class="form-input"></div>
-                        <div class="form-group"><label>E-mail *</label><input type="email" id="adm-email" class="form-input"></div>
+                        <div class="form-group" style="position: relative;">
+                            <label>Jméno a příjmení *</label>
+                            <input type="text" id="adm-jmeno" class="form-input" autocomplete="off" placeholder="Začněte psát – nabídnou se minulé objednávky">
+                            <div id="adm-suggestions-dropdown" class="hidden" style="position: absolute; top: 100%; left: 0; right: 0; background: white; border: 1px solid #e2e8f0; border-radius: 6px; max-height: 250px; overflow-y: auto; z-index: 200; box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin-top: 2px;"></div>
+                        </div>
+                        <div class="form-group"><label>E-mail *</label><input type="email" id="adm-email" class="form-input" autocomplete="off"></div>
                         <div class="form-group"><label>Telefon *</label><input type="text" id="adm-telefon" class="form-input"></div>
                         <div class="form-group"><label>Cílová trasa *</label>
                             <select id="adm-trasa" class="form-input">
@@ -379,6 +513,14 @@ window.loginLocal = async function(jmeno, role, showMessage = false) {
         document.getElementById('card-admin-rezervace').addEventListener('click', () => {
             window.switchView('admin-rezervace-view');
             document.getElementById('adm-datum').value = getSafeISODate();
+        });
+
+        window.setupPreviousOrderAutocomplete({
+            inputId: 'adm-jmeno',
+            dropdownId: 'adm-suggestions-dropdown',
+            applyFnName: 'window.applyAdminPreviousOrder',
+            emailInputId: 'adm-email',
+            telefonInputId: 'adm-telefon'
         });
 
         document.getElementById('adm-btn-create').addEventListener('click', async () => {
@@ -641,7 +783,29 @@ document.addEventListener('click', (e) => {
 });
 
 document.addEventListener('DOMContentLoaded', async () => {
-    
+
+    window.setupPreviousOrderAutocomplete({
+        inputId: 'int-jmeno',
+        dropdownId: 'int-suggestions-dropdown',
+        applyFnName: 'window.applyPreviousOrder',
+        emailInputId: 'int-email',
+        telefonInputId: 'int-telefon'
+    });
+
+    window.applyPreviousOrder = function(order) {
+        document.getElementById('int-jmeno').value = order.jmeno;
+        document.getElementById('int-email').value = order.email;
+        document.getElementById('int-telefon').value = order.telefon;
+        document.getElementById('int-trasa').value = order.trasa;
+        document.getElementById('int-dospele').value = order.pocet_dospele || 0;
+        document.getElementById('int-stredni').value = order.pocet_stredni || 0;
+        document.getElementById('int-detske').value = order.pocet_detske || 0;
+        document.getElementById('int-helmy').value = order.helmy || 0;
+        document.getElementById('int-zamky').value = order.zamky || 0;
+        document.getElementById('int-suggestions-dropdown').classList.add('hidden');
+        window.showNotification(`Objednávka #${order.id} načtena! ✨`, 'success');
+    };
+
     document.getElementById('card-interni-rezervace')?.addEventListener('click', () => {
         window.switchView('interni-rezervace-view');
         

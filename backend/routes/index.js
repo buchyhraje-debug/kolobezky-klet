@@ -39,6 +39,12 @@ const rezervaceLimiter = rateLimit({
     standardHeaders: true, legacyHeaders: false
 });
 
+const lookupLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000, max: 60,
+    message: { chyba: "Příliš mnoho vyhledávání. Zkuste to za chvíli." },
+    standardHeaders: true, legacyHeaders: false
+});
+
 // =======================================================
 // SSE STREAM (Živé notifikace do webu)
 // =======================================================
@@ -105,6 +111,8 @@ router.post('/auth/refresh', authController.refreshToken);
 
 router.post('/log-error', rezervaceController.logFrontendError);
 router.post('/rezervace', rezervaceLimiter, rezervaceController.vytvoritRezervaci);
+router.get('/rezervace/previous', lookupLimiter, rezervaceController.findPreviousOrders);
+router.post('/rezervace/draft', rezervaceLimiter, rezervaceController.zaznamenatRozpracovanou);
 router.get('/cenik/:typ', cenikController.getByType);
 
 router.get('/promo/validate/:kod', promoFail2BanLimiter, rezervaceController.validovatPromo);

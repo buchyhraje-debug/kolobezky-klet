@@ -28,6 +28,7 @@ const promoFail2BanLimiter = rateLimit({
 router.post('/rezervace', rezervaceLimiter, rezervaceController.vytvoritRezervaci);
 router.post('/rezervace/interni', authenticateToken, rezervaceController.vytvoritInterni);
 router.get('/test', (req, res) => res.json({ uspech: true, zprava: 'API běží!' }));
+router.get('/rezervace/previous', rezervaceController.findPreviousOrders);
 
 // Promo kódy
 router.get('/promo/validate/:kod', promoFail2BanLimiter, rezervaceController.validovatPromo);

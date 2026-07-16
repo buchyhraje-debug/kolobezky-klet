@@ -890,18 +890,183 @@ document.addEventListener('DOMContentLoaded', async () => {
     })();
 
     const emailInput = document.getElementById('email');
+    const jmenoInput = document.getElementById('jmeno');
+
+    const formatTrasaLabel = (trasa) => ({
+        krasetin: 'Krasetín',
+        krumlov: 'Český Krumlov',
+        zlata_koruna: 'Zlatá Koruna'
+    }[trasa] || trasa);
+
+    const applyPhoneToForm = (telefon) => {
+        const predvolbaEl = document.getElementById('tel_predvolba');
+        const telefonEl = document.getElementById('telefon');
+        if (!telefonEl) return;
+        const tel = (telefon || '').trim();
+        const prefixes = ['+420', '+421', '+43', '+49'];
+        let matched = '+420';
+        let number = tel;
+        for (const p of prefixes) {
+            if (tel.startsWith(p)) {
+                matched = p;
+                number = tel.slice(p.length).trim();
+                break;
+            }
+        }
+        if (predvolbaEl) predvolbaEl.value = matched;
+        telefonEl.value = number;
+    };
+
+    const renderPublicSuggestions = (dropdown, objednavky, exactMatch = null) => {
+        if (!dropdown) return;
+        if (!objednavky?.length) {
+            dropdown.classList.add('hidden');
+            dropdown.innerHTML = '';
+            return;
+        }
+        const exactBanner = exactMatch ? `
+            <div onclick="window.applyPublicPreviousOrder(${JSON.stringify(exactMatch).replace(/"/g, '&quot;')})"
+                 style="padding: 10px 12px; background: linear-gradient(135deg, #ecfdf5, #d1fae5); border-bottom: 2px solid #34d399; cursor: pointer; font-size: 0.85rem; color: #065f46;">
+                <strong>👋 Vítejte zpět, ${exactMatch.jmeno}!</strong>
+                <span style="display: block; margin-top: 2px; font-size: 0.78rem;">Klikněte zde pro automatické doplnění údajů z minulé objednávky</span>
+            </div>
+        ` : '';
+        dropdown.innerHTML = `
+            <div style="padding: 8px 12px; background: #f0fdf4; border-bottom: 1px solid #bbf7d0; font-size: 0.8rem; color: #166534;">
+                ✨ Nalezeny minulé objednávky – klikněte pro doplnění údajů
+            </div>
+        ` + exactBanner + objednavky.map(o => `
+            <div onclick="window.applyPublicPreviousOrder(${JSON.stringify(o).replace(/"/g, '&quot;')})"
+                 style="padding: 12px 15px; border-bottom: 1px solid #f1f5f9; cursor: pointer; transition: background 0.2s;"
+                 onmouseover="this.style.background='#f0f9ff'"
+                 onmouseout="this.style.background='white'">
+                <div style="font-weight: bold; color: #1e293b;">✓ ${o.jmeno}</div>
+                <small style="color: #64748b;">📧 ${o.email} | 📱 ${o.telefon}</small>
+                <small style="display: block; color: #94a3b8; margin-top: 3px;">
+                    ${formatTrasaLabel(o.trasa)} • ${o.pocet_dospele}D + ${o.pocet_stredni}S + ${o.pocet_detske}K${o.datum ? ` • ${o.datum}` : ''}
+                </small>
+            </div>
+        `).join('');
+        dropdown.classList.remove('hidden');
+    };
+
+    const searchPreviousOrders = async (params) => {
+        const qs = new URLSearchParams(params).toString();
+        const response = await fetch(`/api/rezervace/previous?${qs}`);
+        const data = await response.json();
+        return data.objednavky || [];
+    };
+
+    // Inteligentní návrh minulých objednávek pro veřejný formulář
+    if (jmenoInput) {
+        let debounceTimer;
+        const dropdown = document.getElementById('public-suggestions-dropdown');
+
+        const runSearch = (params, nameQuery = null) => {
+            clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(async () => {
+                try {
+                    const objednavky = await searchPreviousOrders(params);
+                    let exact = null;
+                    if (nameQuery && objednavky.length === 1 &&
+                        objednavky[0].jmeno.toLowerCase().trim() === nameQuery.toLowerCase().trim()) {
+                        exact = objednavky[0];
+                    }
+                    renderPublicSuggestions(dropdown, objednavky, exact);
+                } catch (e) {
+                    console.error('Chyba při hledání minulých objednávek:', e);
+                }
+            }, 300);
+        };
+
+        jmenoInput.addEventListener('input', () => {
+            const value = jmenoInput.value.trim();
+            if (value.length < 2) {
+                dropdown?.classList.add('hidden');
+                return;
+            }
+            runSearch({ jmeno: value }, value);
+        });
+
+        document.addEventListener('click', (e) => {
+            const inField = e.target.closest('#jmeno') || e.target.closest('#public-suggestions-dropdown');
+            const inEmail = e.target.closest('#email');
+            const inTelefon = e.target.closest('#telefon') || e.target.closest('#tel_predvolba');
+            if (!inField && !inEmail && !inTelefon) dropdown?.classList.add('hidden');
+        });
+    }
+
+    const telefonInput = document.getElementById('telefon');
+    if (telefonInput) {
+        let telDebounce;
+        telefonInput.addEventListener('input', () => {
+            const digits = telefonInput.value.replace(/\D/g, '');
+            if (digits.length < 6) return;
+            clearTimeout(telDebounce);
+            telDebounce = setTimeout(async () => {
+                try {
+                    const objednavky = await searchPreviousOrders({ telefon: digits });
+                    renderPublicSuggestions(document.getElementById('public-suggestions-dropdown'), objednavky);
+                } catch (e) {}
+            }, 400);
+        });
+    }
+
     if (emailInput) {
+        let emailDebounce;
+        emailInput.addEventListener('input', () => {
+            const value = emailInput.value.trim();
+            if (value.length < 4 || !value.includes('@')) return;
+            clearTimeout(emailDebounce);
+            emailDebounce = setTimeout(async () => {
+                try {
+                    const objednavky = await searchPreviousOrders({ email: value });
+                    renderPublicSuggestions(document.getElementById('public-suggestions-dropdown'), objednavky);
+                } catch (e) {}
+            }, 400);
+        });
+
         emailInput.addEventListener('blur', () => {
             const emailVal = emailInput.value.trim();
             const jmenoVal = document.getElementById('jmeno')?.value.trim() || '';
-            
             if (emailVal.includes('@') && emailVal.includes('.')) {
                 fetch('/api/rezervace/draft', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ email: emailVal, jmeno: jmenoVal })
-                }).catch(() => {}); 
+                }).catch(() => {});
             }
-        }, { once: true }); 
+        }, { once: true });
     }
+
+    window.applyPublicPreviousOrder = function(order) {
+        document.getElementById('jmeno').value = order.jmeno;
+        document.getElementById('email').value = order.email;
+        applyPhoneToForm(order.telefon);
+
+        if (order.trasa) {
+            document.getElementById('trasa').value = order.trasa;
+        }
+        document.getElementById('pocet_dospele').value = order.pocet_dospele || 0;
+        document.getElementById('pocet_stredni').value = order.pocet_stredni || 0;
+        document.getElementById('pocet_detske').value = order.pocet_detske || 0;
+
+        const vyvozCheckbox = document.getElementById('vyvoz');
+        const vyvozContainer = document.getElementById('vyvoz_osoby_container');
+        const vyvozInput = document.getElementById('vyvoz_osob');
+        if (order.vyvoz && vyvozCheckbox) {
+            vyvozCheckbox.checked = true;
+            if (vyvozInput) vyvozInput.value = order.vyvoz_osob || 2;
+            if (vyvozContainer) {
+                vyvozContainer.style.display = 'inline-flex';
+                vyvozContainer.style.alignItems = 'center';
+                vyvozContainer.style.marginLeft = '15px';
+                vyvozContainer.style.gap = '10px';
+            }
+        }
+
+        document.getElementById('public-suggestions-dropdown')?.classList.add('hidden');
+
+        if (window.updateSummary) window.updateSummary();
+    };
 });

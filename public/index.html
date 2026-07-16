@@ -118,9 +118,10 @@
                     
                     <form id="rezervaceForm" class="advanced-form">
                         <div class="form-row">
-                            <div class="form-group">
-                                <label for="jmeno" data-i18n="form_jmeno">Jméno a příjmení</label>
-                                <input type="text" id="jmeno" name="jmeno" required data-i18n-placeholder="form_jmeno_ph" placeholder="Např. Jan Novák">
+                            <div class="form-group" style="position: relative;">
+                                <label for="jmeno" data-i18n="form_jmeno">Jméno a příjmění</label>
+                                <input type="text" id="jmeno" name="jmeno" required data-i18n-placeholder="form_jmeno_ph" placeholder="Např. Jan Novák – minulé objednávky se nabídnou automaticky" autocomplete="off">
+                                <div id="public-suggestions-dropdown" class="hidden" style="position: absolute; top: 100%; left: 0; right: 0; background: white; border: 1px solid #e2e8f0; border-radius: 6px; max-height: 250px; overflow-y: auto; z-index: 100; box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin-top: 2px;"></div>
                             </div>
 
                             <div class="form-group">

@@ -1478,3 +1478,87 @@ exports.logFrontendError = async (req, res) => {
         res.json({ uspech: true });
     } catch (err) { res.status(500).json({ chyba: "Logování chyby selhalo." }); }
 };
+
+exports.findPreviousOrders = async (req, res) => {
+    try {
+        const { jmeno, email, telefon } = req.query;
+
+        const normalizePhone = (val) => (val || '').replace(/\D/g, '');
+        const telefonDigits = normalizePhone(telefon);
+
+        if ((!jmeno || jmeno.trim().length < 2) &&
+            (!email || email.trim().length < 3) &&
+            telefonDigits.length < 6) {
+            return res.json({ objednavky: [] });
+        }
+
+        const vsechnyObjednavky = await req.db('rezervace').select('*');
+
+        const mapOrder = (o) => ({
+            id: o.id,
+            jmeno: decryptPII(o.jmeno),
+            email: decryptPII(o.email),
+            telefon: decryptPII(o.telefon),
+            trasa: o.trasa,
+            pocet_dospele: o.pocet_dospele,
+            pocet_stredni: o.pocet_stredni,
+            pocet_detske: o.pocet_detske,
+            helmy: o.helmy,
+            zamky: o.zamky,
+            vyvoz: !!o.vyvoz,
+            vyvoz_osob: o.vyvoz_osob,
+            datum: o.datum,
+            poznamka: o.poznamka,
+            cena_celkem: o.cena_celkem,
+            vytvoreno_kdy: o.vytvoreno_kdy
+        });
+
+        const matchField = (o, field, query) => {
+            try {
+                return decryptPII(o[field]).toLowerCase().includes(query);
+            } catch {
+                return false;
+            }
+        };
+
+        const matchPhone = (o, queryDigits) => {
+            try {
+                const stored = normalizePhone(decryptPII(o.telefon));
+                return stored.length >= 6 && (stored.includes(queryDigits) || queryDigits.includes(stored.slice(-9)));
+            } catch {
+                return false;
+            }
+        };
+
+        let nalezene = vsechnyObjednavky;
+
+        if (jmeno && jmeno.trim().length >= 2) {
+            const heslo = jmeno.toLowerCase().trim();
+            nalezene = nalezene.filter(o => matchField(o, 'jmeno', heslo));
+        }
+        if (email && email.trim().length >= 3) {
+            const heslo = email.toLowerCase().trim();
+            nalezene = nalezene.filter(o => matchField(o, 'email', heslo));
+        }
+        if (telefonDigits.length >= 6) {
+            nalezene = nalezene.filter(o => matchPhone(o, telefonDigits));
+        }
+
+        const seen = new Set();
+        const objednavky = nalezene
+            .map(mapOrder)
+            .sort((a, b) => new Date(b.vytvoreno_kdy || 0) - new Date(a.vytvoreno_kdy || 0))
+            .filter(o => {
+                const key = `${o.jmeno}|${o.email}|${o.telefon}`;
+                if (seen.has(key)) return false;
+                seen.add(key);
+                return true;
+            })
+            .slice(0, 8);
+
+        res.json({ objednavky });
+    } catch (error) {
+        console.error('Chyba v findPreviousOrders:', error);
+        res.status(500).json({ chyba: "Chyba při hledání předchozích objednávek." });
+    }
+};
