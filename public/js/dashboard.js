@@ -674,10 +674,28 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (!document.getElementById('int-jmeno').value || !document.getElementById('int-op').value || !document.getElementById('int-email').value) {
             return window.showNotification('Jméno, email a číslo OP jsou povinné!', 'error');
         }
+        
+        const telefon = document.getElementById('int-telefon').value || '';
+        if (!telefon.trim()) {
+            return window.showNotification('Telefonní číslo je povinné!', 'error');
+        }
+        
         const reqD = parseInt(document.getElementById('int-dospele').value) || 0;
         const reqS = parseInt(document.getElementById('int-stredni').value) || 0;
         const reqC = parseInt(document.getElementById('int-detske').value) || 0;
-        if (reqD + reqS + reqC === 0) return window.showNotification('Musíte zadat alespoň jednu koloběžku.', 'error');
+        const reqH = parseInt(document.getElementById('int-helmy').value) || 0;
+        
+        if (reqD + reqS + reqC === 0) {
+            return window.showNotification('Musíte zadat alespoň jednu koloběžku.', 'error');
+        }
+        
+        if (reqD === 0 && reqS === 0) {
+            return window.showNotification('Musíte zadat alespoň jednu dospělou nebo střední koloběžku!', 'error');
+        }
+        
+        if (reqH === 0) {
+            return window.showNotification('Helmy jsou povinné! Zadejte alespoň 1 kus.', 'error');
+        }
 
         document.getElementById('int-step-1').classList.add('hidden');
         document.getElementById('int-step-2').classList.remove('hidden');
