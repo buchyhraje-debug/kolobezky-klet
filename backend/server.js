@@ -3,6 +3,8 @@ require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 const https = require('https'); 
+const http = require('http'); // PŘESUNUTO NAHORU
+const { Server } = require('socket.io'); // PŘIDÁNO: Socket.io pro real-time synchronizaci
 const helmet = require('helmet');
 const cookieParser = require('cookie-parser');
 const winston = require('winston');
@@ -68,6 +70,8 @@ const logger = winston.createLogger({
 });
 
 let server;
+let io; // PŘIDÁNO: Proměnná pro Socket.io
+
 if (process.env.NODE_ENV === 'production') {
     try {
         const options = {
@@ -75,16 +79,30 @@ if (process.env.NODE_ENV === 'production') {
             cert: fs.readFileSync(path.join(__dirname, 'certs', 'fullchain.pem'))
         };
         server = https.createServer(options, app);
+        io = new Server(server, { cors: { origin: "*" } }); // PŘIDÁNO
         logger.info('🔒 HTTPS server úspěšně inicializován s certifikáty.');
     } catch (err) {
         logger.error("🛑 [CRITICAL] Nepodařilo se načíst SSL certifikáty ze složky 'certs'. Server nelze spustit v HTTPS režimu.", err);
         process.exit(1);
     }
 } else {
-    const http = require('http');
     server = http.createServer(app);
+    io = new Server(server, { cors: { origin: "*" } }); // PŘIDÁNO
     logger.info('🔓 HTTP server inicializován (Vývojový režim).');
 }
+
+app.set('io', io); // PŘIDÁNO: Zpřístupníme io instanci i do kontrolerů, kdyby bylo někdy potřeba
+
+// PŘIDÁNO: GLOBÁLNÍ MIDDLEWARE PRO REAKTIVITU
+// Zachytí všechny úspěšné POST/PUT/DELETE požadavky a upozorní frontend na změnu
+app.use('/api', (req, res, next) => {
+    res.on('finish', () => {
+        if (['POST', 'PUT', 'DELETE', 'PATCH'].includes(req.method) && res.statusCode >= 200 && res.statusCode < 300) {
+            io.emit('data_changed');
+        }
+    });
+    next();
+});
 
 if (!process.env.VAPID_PUBLIC_KEY || !process.env.VAPID_PRIVATE_KEY) {
     logger.error("🛑 [CRITICAL SECURITY FATAL] Chybí VAPID_PUBLIC_KEY nebo VAPID_PRIVATE_KEY v souboru .env! Push notifikace nebudou funkční.");
@@ -132,7 +150,7 @@ app.use(helmet({
             "font-src": ["'self'", "data:", "https:"],
             "img-src": ["'self'", "data:", "blob:", "https:"], 
             "media-src": ["'self'", "https:", "blob:"],
-            "connect-src": ["'self'", "https:", "wss:"], 
+            "connect-src": ["'self'", "https:", "wss:"], // Přidáno "wss:" pro WebSockets
             "frame-src": ["'self'", "https:"], 
             "worker-src": ["'self'", "blob:", "https:"],
             "child-src": ["'self'", "blob:", "https:"],
@@ -301,6 +319,7 @@ cron.schedule('*/5 * * * *', async () => {
                 }
             });
             logger.info(`[NODE-CRON] ✅ Hromadný přesun úspěšně dokončen.`);
+            io.emit('data_changed'); // Zabezpečení, že i storno se projeví real-time
         }
     } catch (e) {
         Sentry.captureException(e);
@@ -359,7 +378,6 @@ async function patchDatabaseSchema() {
             });
         }
 
-        // --- NOVÉ TABULKY PRO PLÁNOVÁNÍ A VOZOVÝ PARK ---
         const hasVozovyPark = await db.schema.hasTable('vozovy_park');
         if (!hasVozovyPark) {
             await db.schema.createTable('vozovy_park', t => {

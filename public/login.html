@@ -73,6 +73,11 @@
             <div id="dashboard-menu">
                 <div id="admin-alert-container" style="width: 100%; margin-bottom: 25px;"></div>
 
+                <div id="global-search-container" style="margin-bottom: 30px; position: relative;">
+                    <input type="text" id="global-search-input" class="form-input" placeholder="Rychlé hledání objednávky (jméno, telefon, email, ID)..." style="width: 100%; padding: 15px; font-size: 1.1rem; border: 2px solid #0ea5e9; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
+                    <div id="global-search-results" style="display: none; position: absolute; top: 100%; left: 0; width: 100%; background: white; border: 1px solid #cbd5e1; border-radius: 8px; box-shadow: 0 15px 30px rgba(0,0,0,0.15); z-index: 1000; max-height: 400px; overflow-y: auto; margin-top: 5px;"></div>
+                </div>
+
                 <div class="dashboard-title" style="margin-bottom: 30px;">
                     <h2 style="color: #0f172a; font-size: 1.8rem;">Dashboard</h2>
                 </div>
@@ -505,6 +510,21 @@
                     <input type="text" id="vydat-op" class="form-input text-center font-bold text-lg w-full mx-auto" placeholder="Zadejte číslo OP">
                 </div>
             </div>
+
+            <div id="vydat-chybejici-sekce" class="hidden" style="background: #fffbeb; border: 1px solid #fde68a; padding: 15px; border-radius: 8px; margin-bottom: 15px;">
+                <h4 style="color: #b45309; margin-bottom: 10px; margin-top: 0;"><i class="fas fa-exclamation-circle"></i> Chybí důležité údaje zákazníka (Doplňte!)</h4>
+                <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+                    <div id="box-vydat-telefon" class="form-group hidden" style="flex: 1;">
+                        <label style="color: #b45309;">Telefon *</label>
+                        <input type="text" id="vydat-telefon" class="form-input" placeholder="Zadejte telefon">
+                    </div>
+                    <div id="box-vydat-email" class="form-group hidden" style="flex: 1;">
+                        <label style="color: #b45309;">E-mail *</label>
+                        <input type="email" id="vydat-email" class="form-input" placeholder="Zadejte e-mail">
+                    </div>
+                </div>
+            </div>
+
             <div class="form-group mt-4">
                 <label class="font-bold text-dark mb-2 block">Podpis zákazníka na dotykové obrazovce:</label>
                 <div class="signature-wrapper" style="border: 2px dashed #94a3b8; background: #f8fafc; border-radius: 8px; height: 250px; margin-bottom: 10px; position: relative;">
@@ -716,6 +736,7 @@
 
     <script src="js/state.js?v=4.0"></script>
     <script src="js/utils.js?v=4.0"></script>
+    <script src="/socket.io/socket.io.js"></script>
     <script src="js/api.js?v=4.0"></script>
 
     <script src="js/scanner.js?v=4.0"></script>

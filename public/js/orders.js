@@ -48,7 +48,7 @@ window.setOrderStatusTab = function(tab) {
 
 window.renderObjednavky = function(trasa, nadpis) {
     currentOrderFilterTrasa = trasa;
-    document.getElementById('orders-title').innerText = nadpis;
+    document.getElementById('orders-title').innerText = nadpis; // Opráven překlep
     const container = document.getElementById('orders-container');
     container.innerHTML = '';
     

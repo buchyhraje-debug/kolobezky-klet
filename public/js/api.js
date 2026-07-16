@@ -113,7 +113,6 @@ async function processQueue() {
 window.addEventListener('online', processQueue);
 
 window.apiFetch = async function(endpoint, method = 'GET', body = null) {
-    // Tichý fail, pokud uživatel není přihlášený (zabrání to spamování 401 do konzole a pádům)
     if (!currentUserRole && !['/auth/login', '/auth/refresh', '/auth/status'].includes(endpoint)) {
         throw new Error("Přístup odepřen. Nejste přihlášeni."); 
     }
@@ -128,13 +127,16 @@ window.apiFetch = async function(endpoint, method = 'GET', body = null) {
         return { uspech: true, offline: true };
     }
 
-    let response = await fetch(`/api${endpoint}`, options);
+    // PŘIDÁNO: Ochrana proti Service Worker keši - přidáme náhodný parametr za URL, aby sw.js nebo prohlížeč nevracel nacachovanou verzi
+    const separator = endpoint.includes('?') ? '&' : '?';
+    const cacheBuster = `${separator}_ts=${Date.now()}`;
+    let response = await fetch(`/api${endpoint}${cacheBuster}`, options);
 
     if (response.status === 401 && !['/auth/login', '/auth/refresh', '/auth/status'].includes(endpoint)) {
         try {
             const refreshRes = await fetch('/api/auth/refresh', { method: 'POST', headers: { 'bypass-tunnel-warning': 'true' }});
             if (refreshRes.ok) {
-                response = await fetch(`/api${endpoint}`, options);
+                response = await fetch(`/api${endpoint}${cacheBuster}`, options);
             } else {
                 window.logout();
                 throw new Error("Relace vypršela.");
@@ -178,7 +180,7 @@ window.checkAuthStatus = async function() {
             await fetchAllCoreData();
             window.switchView('dashboard');
             window.zkusitZapnoutNotifikace(true);
-            window.connectSSE();
+            window.connectWebSocket(); 
         } else {
             const loginSec = document.getElementById('login-section');
             const dashSec = document.getElementById('dashboard-section');
@@ -193,29 +195,25 @@ window.checkAuthStatus = async function() {
     }
 };
 
-window.sseConnectionInstance = null;
-window.connectSSE = function() {
+window.socketConnection = null;
+window.connectWebSocket = function() {
     if (!currentUserRole) return;
-    if (window.sseConnectionInstance) window.sseConnectionInstance.close();
     
-    window.sseConnectionInstance = new EventSource('/api/stream');
-    
-    window.sseConnectionInstance.onmessage = function(event) {
-        if (event.data === 'update') {
+    if (!window.socketConnection && typeof io !== 'undefined') {
+        window.socketConnection = io(); 
+        
+        window.socketConnection.on('data_changed', function() {
             if (!window.isDragging) {
                 if (typeof window.silentFetchAndCompare === 'function') {
                     window.silentFetchAndCompare();
                 }
             }
-        }
-    };
-    
-    window.sseConnectionInstance.onerror = function() {
-        window.sseConnectionInstance.close();
-        if (currentUserRole) {
-            setTimeout(window.connectSSE, 5000);
-        }
-    };
+        });
+        
+        window.socketConnection.on('disconnect', function() {
+            console.warn('Real-time spojení bylo přerušeno. Pokusím se znovu připojit...');
+        });
+    }
 };
 
 window.logout = async function() {
@@ -225,9 +223,9 @@ window.logout = async function() {
     
     currentUser = null;
     currentUserRole = null;
-    if (window.sseConnectionInstance) {
-        window.sseConnectionInstance.close();
-        window.sseConnectionInstance = null;
+    if (window.socketConnection) {
+        window.socketConnection.disconnect();
+        window.socketConnection = null;
     }
     
     const loginSec = document.getElementById('login-section');
@@ -357,7 +355,6 @@ window.kontrolaKapacitAlerts = function(objednavky) {
         });
     });
 
-    // Kontrola poškození a chybějících kusů do Alertů
     objednavky.forEach(o => {
         let isDamaged = false;
         let isFixed = false;
@@ -431,7 +428,6 @@ window.fetchAllCoreData = async function() {
         if (typeof window.updateDashboardBadges === 'function') window.updateDashboardBadges();
         if (typeof window.kontrolaKapacitAlerts === 'function') window.kontrolaKapacitAlerts(databazeObjednavek);
         
-        // BEZPEČNÉ VOLÁNÍ RENDERŮ PRO VŠECHNY POHLEDY
         if (currentView === 'dashboard') {
             if (typeof window.renderObjednavkyDashboard === 'function') window.renderObjednavkyDashboard(currentDenniPrehledDate);
             else if (typeof window.renderDenniPrehled === 'function') window.renderDenniPrehled(currentDenniPrehledDate);
@@ -450,27 +446,36 @@ window.fetchAllCoreData = async function() {
 window.silentFetchAndCompare = async function() {
     if (!currentUser) return;
     try {
-        const [obj, kvyz, hist, flotilaRes] = await Promise.all([
+        const [obj, kvyz, hist, flotilaRes, users] = await Promise.all([
             window.apiFetch('/rezervace'),
             window.apiFetch('/k-vyzvednuti'),
             window.apiFetch('/historie'),
-            window.apiFetch('/kolobezky/matrix')
+            window.apiFetch('/kolobezky/matrix'),
+            (currentUserRole === 'admin') ? window.apiFetch('/uzivatele') : Promise.resolve([]) // PŘIDÁNO: Tady musíme stahovat i čerstvé uživatele
         ]);
 
         let hasChanges = false;
         if (JSON.stringify(databazeObjednavek) !== JSON.stringify(obj)) { hasChanges = true; databazeObjednavek = obj || []; }
         if (JSON.stringify(databazeKVyzvednuti) !== JSON.stringify(kvyz)) { hasChanges = true; databazeKVyzvednuti = kvyz || []; }
         if (JSON.stringify(databazeHistorie) !== JSON.stringify(hist)) { hasChanges = true; databazeHistorie = hist || []; }
-        if (JSON.stringify(window.manualMatrixOverrides) !== JSON.stringify(flotilaRes.overrides)) {
-            hasChanges = true;
-            window.manualMatrixOverrides = flotilaRes.overrides || {};
+        if (JSON.stringify(window.manualMatrixOverrides) !== JSON.stringify(flotilaRes.overrides)) { hasChanges = true; window.manualMatrixOverrides = flotilaRes.overrides || {}; }
+        if (JSON.stringify(databazeUzivatelu) !== JSON.stringify(users)) { hasChanges = true; databazeUzivatelu = users || []; } // PŘIDÁNO: Sledování změn uživatelů
+
+        if (typeof currentView !== 'undefined') {
+            if (currentView === 'planovani-view' && typeof window.fetchPlanovaniData === 'function') {
+                await window.fetchPlanovaniData();
+                hasChanges = true; 
+            }
+            if ((currentView === 'smena-view' || currentView === 'dochazka-layout') && typeof window.fetchSmeny === 'function') {
+                await window.fetchSmeny();
+                hasChanges = true;
+            }
         }
 
         if (hasChanges) {
             if (typeof window.updateDashboardBadges === 'function') window.updateDashboardBadges();
             if (typeof window.kontrolaKapacitAlerts === 'function') window.kontrolaKapacitAlerts(databazeObjednavek);
             
-            // BEZPEČNÉ VOLÁNÍ RENDERŮ
             if (currentView === 'dashboard') {
                 if (typeof window.renderObjednavkyDashboard === 'function') window.renderObjednavkyDashboard(currentDenniPrehledDate);
                 else if (typeof window.renderDenniPrehled === 'function') window.renderDenniPrehled(currentDenniPrehledDate);
@@ -478,8 +483,10 @@ window.silentFetchAndCompare = async function() {
             } 
             else if (currentView === 'objednavky-vse' && typeof window.renderObjednavkyVse === 'function') window.renderObjednavkyVse();
             else if (currentView === 'planovani-view' && typeof window.renderPlanovani === 'function') window.renderPlanovani(true);
-            else if (currentView === 'smena-view' && typeof window.renderDochazka === 'function') window.renderDochazka();
+            else if (currentView === 'smena-view' && typeof window.renderSmeny === 'function') window.renderSmeny();
             else if (currentView === 'matice-view' && typeof window.fetchAndRenderMatrix === 'function') window.fetchAndRenderMatrix(true);
+            else if (currentView === 'pridat-view' && typeof window.renderZamestnanci === 'function') window.renderZamestnanci(); // PŘIDÁNO: Překreslí seznam zaměstnanců, pokud na něm admin zrovna stojí
+            else if (currentView === 'dochazka-layout' && typeof window.renderDochazkaAdmin === 'function') window.renderDochazkaAdmin();
         }
     } catch (e) {
         console.warn("Chyba při tichém synchronizování na pozadí:", e);
@@ -492,8 +499,8 @@ document.addEventListener('visibilitychange', () => {
             window.silentFetchAndCompare();
         }
         
-        if (window.sseConnectionInstance && window.sseConnectionInstance.readyState === EventSource.CLOSED) {
-            window.connectSSE();
+        if (window.socketConnection && window.socketConnection.disconnected) {
+            window.socketConnection.connect();
         }
     }
 });
@@ -505,9 +512,6 @@ window.addEventListener('online', () => {
     }
 });
 
-// ==============================================================================
-// GLOBÁLNÍ PREVENCE CHYB (Převede staré volání funkcí na jejich nové ekvivalenty)
-// ==============================================================================
 window.renderObjednavkyDashboard = window.renderObjednavkyDashboard || function() { 
     if (typeof window.renderDenniPrehled === 'function') window.renderDenniPrehled(typeof currentDenniPrehledDate !== 'undefined' ? currentDenniPrehledDate : null);
     else if (typeof window.aktualizovatAktivniPohledObjednavek === 'function') window.aktualizovatAktivniPohledObjednavek();

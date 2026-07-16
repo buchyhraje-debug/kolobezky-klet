@@ -1,5 +1,5 @@
 // Verze 12 - Oprava chrome-extension, klonování a offline POST ukládání + bypass pro DevTunnels a PDF stahování
-const CACHE_NAME = 'klet-cache-v12';
+const CACHE_NAME = 'klet-cache-v13';
 const MAP_CACHE_NAME = 'klet-map-tiles-v1';
 
 const urlsToCache = [

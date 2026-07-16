@@ -262,3 +262,48 @@
 {"level":"info","message":"[DB AUDIT] buchy | ZMĚNA STAVU | Objednávka #1 změněna na: Potvrzeno","timestamp":"2026-07-05 15:59:09"}
 {"level":"info","message":"📧 Job 258 (E-mail CONFIRMED) úspěšně dokončen.","timestamp":"2026-07-05 15:59:10"}
 {"level":"info","message":"[DB AUDIT] buchy | PŘIHLÁŠENÍ - ÚSPĚCH | Úspěšné přihlášení. [IP: 109.164.33.161]","timestamp":"2026-07-05 23:37:04"}
+{"level":"info","message":"[DB AUDIT] buchy | PŘIHLÁŠENÍ - ÚSPĚCH | Úspěšné přihlášení. [IP: 109.164.33.161]","timestamp":"2026-07-06 01:03:50"}
+{"level":"info","message":"[DB AUDIT] buchy | MATICE | Změna stavu matice pro KLET-D-1 na den 2026-07-06: Zarezervováno","timestamp":"2026-07-06 01:03:57"}
+{"level":"info","message":"[DB AUDIT] buchy | MATICE | Změna stavu matice pro KLET-D-1 na den 2026-07-06: Servis","timestamp":"2026-07-06 01:03:58"}
+{"level":"info","message":"[DB AUDIT] buchy | MATICE | Změna stavu matice pro KLET-D-1 na den 2026-07-06: Chybí","timestamp":"2026-07-06 01:03:58"}
+{"level":"info","message":"[DB AUDIT] buchy | NÁLEZ | Koloběžka KLET-D-1 odemčena a vrácena do provozu (2026-07-06).","timestamp":"2026-07-06 01:03:59"}
+{"level":"info","message":"[DB AUDIT] buchy | PŘÍCHOD | Zaznamenán příchod (2026-07-06)","timestamp":"2026-07-06 01:04:02"}
+{"level":"info","message":"[DB AUDIT] buchy | ODCHOD | Zaznamenán odchod (směna #1)","timestamp":"2026-07-06 01:04:05"}
+{"level":"info","message":"[DB AUDIT] buchy | UŽIVATEL | Vytvořen nový uživatel ondra","timestamp":"2026-07-06 01:04:16"}
+{"level":"info","message":"[DB AUDIT] buchy | PŘIHLÁŠENÍ - ÚSPĚCH | Úspěšné přihlášení. [IP: 109.164.33.161]","timestamp":"2026-07-06 01:19:16"}
+{"level":"info","message":"[DB AUDIT] buchy | UŽIVATEL | Vytvořen nový uživatel petr","timestamp":"2026-07-06 01:19:25"}
+{"level":"info","message":"[DB AUDIT] buchy | UŽIVATEL | Vytvořen nový uživatel igor","timestamp":"2026-07-06 01:19:49"}
+{"level":"info","message":"[DB AUDIT] buchy | SMAZÁNÍ | Smazán uživatel petr","timestamp":"2026-07-06 01:20:02"}
+{"level":"info","message":"[DB AUDIT] buchy | UŽIVATEL | Vytvořen nový uživatel petr","timestamp":"2026-07-06 01:20:08"}
+{"level":"info","message":"[DB AUDIT] buchy | PŘIHLÁŠENÍ - ÚSPĚCH | Úspěšné přihlášení. [IP: 37.188.190.18]","timestamp":"2026-07-07 14:55:48"}
+{"level":"info","message":"[DB AUDIT] buchy | SMAZÁNÍ | Smazán uživatel petr","timestamp":"2026-07-07 14:55:54"}
+{"level":"info","message":"[DB AUDIT] buchy | UŽIVATEL | Vytvořen nový uživatel petr","timestamp":"2026-07-07 14:56:01"}
+{"level":"info","message":"[DB AUDIT] buchy | SMAZÁNÍ | Smazán uživatel petr","timestamp":"2026-07-07 14:56:49"}
+{"level":"info","message":"[DB AUDIT] buchy | UŽIVATEL | Vytvořen nový uživatel petr","timestamp":"2026-07-07 14:56:55"}
+{"level":"info","message":"[DB AUDIT] buchy | SMAZÁNÍ | Smazán uživatel petr","timestamp":"2026-07-07 14:59:39"}
+{"level":"info","message":"[DB AUDIT] buchy | UŽIVATEL | Vytvořen nový uživatel petr","timestamp":"2026-07-07 14:59:49"}
+{"level":"info","message":"[DB AUDIT] buchy | PŘIHLÁŠENÍ - ÚSPĚCH | Úspěšné přihlášení. [IP: 37.188.190.18]","timestamp":"2026-07-07 15:02:28"}
+{"level":"info","message":"[DB AUDIT] buchy | SMAZÁNÍ | Smazán uživatel petr","timestamp":"2026-07-07 15:02:33"}
+{"level":"info","message":"[DB AUDIT] buchy | UŽIVATEL | Vytvořen nový uživatel petr","timestamp":"2026-07-07 15:02:38"}
+{"level":"info","message":"[DB AUDIT] buchy | SMAZÁNÍ | Smazán uživatel petr","timestamp":"2026-07-07 15:10:34"}
+{"level":"info","message":"[DB AUDIT] buchy | UŽIVATEL | Vytvořen nový uživatel petr","timestamp":"2026-07-07 15:10:40"}
+{"level":"info","message":"[DB AUDIT] buchy | PŘIHLÁŠENÍ - CHYBA | Špatné heslo (1. pokus). [IP: 37.188.190.18]","timestamp":"2026-07-07 15:13:25"}
+{"level":"info","message":"[DB AUDIT] buchy | PŘIHLÁŠENÍ - ÚSPĚCH | Úspěšné přihlášení. [IP: 37.188.190.18]","timestamp":"2026-07-07 15:13:29"}
+{"level":"info","message":"[DB AUDIT] buchy | SMAZÁNÍ | Smazán uživatel petr","timestamp":"2026-07-07 15:13:35"}
+{"level":"info","message":"[DB AUDIT] buchy | UŽIVATEL | Vytvořen nový uživatel petr","timestamp":"2026-07-07 15:13:41"}
+{"level":"info","message":"[DB AUDIT] buchy | SMAZÁNÍ | Smazán uživatel petr","timestamp":"2026-07-07 15:19:23"}
+{"level":"info","message":"[DB AUDIT] buchy | UŽIVATEL | Vytvořen nový uživatel petr","timestamp":"2026-07-07 15:19:29"}
+{"level":"info","message":"[DB AUDIT] buchy | PŘIHLÁŠENÍ - ÚSPĚCH | Úspěšné přihlášení. [IP: 37.188.196.80]","timestamp":"2026-07-16 11:12:13"}
+{"level":"info","message":"[DB AUDIT] buchy | SYSTÉMOVÁ CHYBA | Klientská chyba na zařízení: Uncaught ReferenceError: nadsip is not defined\nDetail: URL: https://x291lg2h-4000.euw.devtunnels.ms/login.html | Řádek: 51\nZáznam (Stack): ReferenceError: nadsip is not defined\n    at window.renderObjednavky (https://x291lg2h-4000.euw.devtunnels.ms/js/orders.js?v=4.0:51:57)\n    at HTMLDivElement.<anonymous> (https://x291lg2h-4000.euw.devtunnels.ms/js/dashboard.js?v=4.0:734:20)","timestamp":"2026-07-16 11:12:15"}
+{"level":"info","message":"[DB AUDIT] buchy | SYSTÉMOVÁ CHYBA | Klientská chyba na zařízení: Uncaught ReferenceError: nadsip is not defined\nDetail: URL: https://x291lg2h-4000.euw.devtunnels.ms/login.html | Řádek: 51\nZáznam (Stack): ReferenceError: nadsip is not defined\n    at window.renderObjednavky (https://x291lg2h-4000.euw.devtunnels.ms/js/orders.js?v=4.0:51:57)\n    at HTMLDivElement.<anonymous> (https://x291lg2h-4000.euw.devtunnels.ms/js/dashboard.js?v=4.0:734:20)","timestamp":"2026-07-16 11:12:16"}
+{"level":"info","message":"[DB AUDIT] buchy | SYSTÉMOVÁ CHYBA | Klientská chyba na zařízení: Uncaught ReferenceError: nadsip is not defined\nDetail: URL: https://x291lg2h-4000.euw.devtunnels.ms/login.html | Řádek: 51\nZáznam (Stack): ReferenceError: nadsip is not defined\n    at window.renderObjednavky (https://x291lg2h-4000.euw.devtunnels.ms/js/orders.js?v=4.0:51:57)\n    at HTMLDivElement.<anonymous> (https://x291lg2h-4000.euw.devtunnels.ms/js/dashboard.js?v=4.0:734:20)","timestamp":"2026-07-16 11:12:17"}
+{"level":"info","message":"[DB AUDIT] buchy | SYSTÉMOVÁ CHYBA | Klientská chyba na zařízení: Uncaught ReferenceError: nadsip is not defined\nDetail: URL: https://x291lg2h-4000.euw.devtunnels.ms/login.html | Řádek: 51\nZáznam (Stack): ReferenceError: nadsip is not defined\n    at window.renderObjednavky (https://x291lg2h-4000.euw.devtunnels.ms/js/orders.js?v=4.0:51:57)\n    at HTMLDivElement.<anonymous> (https://x291lg2h-4000.euw.devtunnels.ms/js/dashboard.js?v=4.0:734:20)","timestamp":"2026-07-16 11:12:18"}
+{"level":"info","message":"[DB AUDIT] buchy | SYSTÉMOVÁ CHYBA | Klientská chyba na zařízení: Uncaught ReferenceError: nadsip is not defined\nDetail: URL: https://x291lg2h-4000.euw.devtunnels.ms/login.html | Řádek: 51\nZáznam (Stack): ReferenceError: nadsip is not defined\n    at window.renderObjednavky (https://x291lg2h-4000.euw.devtunnels.ms/js/orders.js?v=4.0:51:57)\n    at HTMLDivElement.<anonymous> (https://x291lg2h-4000.euw.devtunnels.ms/js/dashboard.js?v=4.0:734:20)","timestamp":"2026-07-16 11:12:19"}
+{"level":"info","message":"[DB AUDIT] buchy | SYSTÉMOVÁ CHYBA | Klientská chyba na zařízení: Uncaught ReferenceError: nadsip is not defined\nDetail: URL: https://x291lg2h-4000.euw.devtunnels.ms/login.html | Řádek: 51\nZáznam (Stack): ReferenceError: nadsip is not defined\n    at window.renderObjednavky (https://x291lg2h-4000.euw.devtunnels.ms/js/orders.js?v=4.0:51:57)\n    at HTMLDivElement.<anonymous> (https://x291lg2h-4000.euw.devtunnels.ms/js/dashboard.js?v=4.0:734:20)","timestamp":"2026-07-16 11:12:22"}
+{"level":"info","message":"[DB AUDIT] buchy | MATICE | Změna stavu matice pro KLET-D-1 na den 2026-07-16: Zarezervováno","timestamp":"2026-07-16 11:15:55"}
+{"level":"info","message":"[DB AUDIT] buchy | MATICE | Změna stavu matice pro KLET-D-1 na den 2026-07-16: Servis","timestamp":"2026-07-16 11:15:56"}
+{"level":"info","message":"[DB AUDIT] buchy | MATICE | Změna stavu matice pro KLET-D-1 na den 2026-07-16: Chybí","timestamp":"2026-07-16 11:15:57"}
+{"level":"info","message":"[DB AUDIT] buchy | NÁLEZ | Koloběžka KLET-D-1 odemčena a vrácena do provozu (2026-07-16).","timestamp":"2026-07-16 11:15:58"}
+{"level":"info","message":"[DB AUDIT] buchy | PŘÍCHOD | Zaznamenán příchod (2026-07-16)","timestamp":"2026-07-16 11:16:01"}
+{"level":"info","message":"[DB AUDIT] buchy | ODCHOD | Zaznamenán odchod (směna #2)","timestamp":"2026-07-16 11:16:05"}
+{"level":"info","message":"[DB AUDIT] buchy | ÚPRAVA SMĚNY | Admin upravil časy u směny #2 uživatele buchy.","timestamp":"2026-07-16 11:16:25"}

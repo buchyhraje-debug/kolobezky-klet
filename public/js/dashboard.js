@@ -400,9 +400,14 @@ window.loginLocal = async function(jmeno, role, showMessage = false) {
 
             try {
                 await window.apiFetch('/rezervace/admin-create', 'POST', payload);
-                window.showNotification('Rezervace úspěšně založena a potvrzena.', 'success');
-                window.switchView('dashboard');
-                if (typeof silentFetchAndCompare === 'function') silentFetchAndCompare();
+// MÍSTO window.switchView('dashboard');
+window.showNotification('Rezervace úspěšně založena a potvrzena.', 'success');
+if (typeof silentFetchAndCompare === 'function') await silentFetchAndCompare();
+
+// Skok přímo do logistiky/plánování
+if (typeof window.fetchPlanovaniData === 'function') await window.fetchPlanovaniData(); 
+window.renderPlanovani(); 
+window.switchView('planovani-view');
             } catch (e) {
                 window.showNotification(e.message || 'Chyba při tvorbě rezervace.', 'error');
             }
@@ -578,6 +583,52 @@ window.updateDashboardBadges = function() {
         console.error("Chyba při aktualizaci odznaků (Badges):", e);
     }
 };
+
+document.getElementById('global-search-input')?.addEventListener('input', (e) => {
+    const text = e.target.value.toLowerCase().trim();
+    const resultsContainer = document.getElementById('global-search-results');
+    if (!text || text.length < 2) {
+        resultsContainer.style.display = 'none';
+        return;
+    }
+    
+    // Filtrování nad celou databází objednávek
+    const matches = databazeObjednavek.filter(o => 
+        (o.jmeno && o.jmeno.toLowerCase().includes(text)) || 
+        (o.telefon && o.telefon.toLowerCase().includes(text)) || 
+        (o.email && o.email.toLowerCase().includes(text)) || 
+        (o.id.toString() === text)
+    ).slice(0, 15); // omezit na 15 výsledků
+    
+    if (matches.length === 0) {
+        resultsContainer.innerHTML = '<div style="padding: 15px; color: #64748b;">Žádné výsledky nenalezeny.</div>';
+    } else {
+        resultsContainer.innerHTML = matches.map(o => `
+            <div style="padding: 15px; border-bottom: 1px solid #f1f5f9; cursor: pointer; display: flex; justify-content: space-between; align-items: center;" 
+                 onmouseover="this.style.background='#f8fafc'" onmouseout="this.style.background='white'"
+                 onclick="window.otevritDetailObjednavky(databazeObjednavek.find(x => x.id === ${o.id})); document.getElementById('global-search-results').style.display='none'; document.getElementById('global-search-input').value='';">
+                <div>
+                    <strong style="color: #0f172a; font-size: 1.1rem;">${window.bezpecnyText(o.jmeno)} <span style="color:#94a3b8;">(#${o.id})</span></strong>
+                    <div style="font-size: 0.85rem; color: #64748b; margin-top: 4px;">
+                        <i class="far fa-calendar-alt"></i> ${window.formatDateToLocal ? window.formatDateToLocal(o.datum) : o.datum} | 
+                        <i class="fas fa-map-marker-alt"></i> ${o.trasa.toUpperCase()} | 
+                        <i class="fas fa-phone"></i> ${window.bezpecnyText(o.telefon)}
+                    </div>
+                </div>
+                <span class="badge-pill" style="background: #e0f2fe; color: #0284c7; border: 1px solid #bae6fd;">${o.stav_potvrzeni}</span>
+            </div>
+        `).join('');
+    }
+    resultsContainer.style.display = 'block';
+});
+
+// Zavřít kliknutím jinam
+document.addEventListener('click', (e) => {
+    if (!e.target.closest('#global-search-container')) {
+        const res = document.getElementById('global-search-results');
+        if(res) res.style.display = 'none';
+    }
+});
 
 document.addEventListener('DOMContentLoaded', async () => {
     

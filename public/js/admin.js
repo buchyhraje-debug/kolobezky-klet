@@ -149,7 +149,6 @@ window.aplikovatFiltryHistorie = function() {
     });
 };
 
-// OPRAVA Faktura Modal - Správné načítání Order z obou DB a úprava modalu
 window.otevritFakturaModal = function(orderId) {
     let modal = document.getElementById('fakturaCustomModal');
     if (!modal) {
@@ -379,7 +378,10 @@ window.smazatZamestnance = async function(id, username) {
     try {
         await window.apiFetch(`/uzivatele/${id}`, 'DELETE');
         window.showNotification('Účet smazán.');
-        if (typeof fetchUzivatele === 'function') await fetchUzivatele();
+        
+        // PŘIDÁNO: Okamžité překreslení po smazání bez čekání na Socket
+        const users = await window.apiFetch('/uzivatele');
+        databazeUzivatelu = users || [];
         window.renderZamestnanci();
     } catch (e) { window.showNotification('Mazání selhalo.', 'error'); }
 };
@@ -451,3 +453,50 @@ window.pridatPolozkuCeniku = async function(typ) {
     } 
     catch (e) { window.showNotification('Chyba přidání', 'error'); }
 };
+
+// OPRAVA TLAČÍTKA PRO PŘIDÁNÍ ZAMĚSTNANCE - NEPRŮSTŘELNÁ VERZE
+document.addEventListener('DOMContentLoaded', () => {
+    const btnOld = document.getElementById('btn-create-user');
+    if (btnOld) {
+        // Klonováním tlačítka zničíme všechny staré zakešované event listenery (např. z orders.js)
+        const btnNew = btnOld.cloneNode(true);
+        btnOld.parentNode.replaceChild(btnNew, btnOld);
+
+        btnNew.addEventListener('click', async () => {
+            const u = document.getElementById('new-user-login').value.trim();
+            const p = document.getElementById('new-user-password').value;
+            if (!u || !p) return window.showNotification('Vyplňte login i heslo.', 'error');
+
+            // 1. Zablokujeme tlačítko proti dvojkliku a ukážeme načítání
+            const originalText = btnNew.innerHTML;
+            btnNew.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Vytvářím...';
+            btnNew.disabled = true;
+
+            try {
+                // 2. Odeslání požadavku
+                await window.apiFetch('/uzivatele', 'POST', { username: u, password: p, role: 'zamestnanec' });
+                window.showNotification('Zaměstnanecký účet vytvořen.', 'success');
+                
+                // 3. Vyčištění políček
+                document.getElementById('new-user-login').value = ''; 
+                document.getElementById('new-user-password').value = '';
+                
+                // 4. Okamžité přenačtení a překreslení dat na obrazovce
+                const users = await window.apiFetch('/uzivatele');
+                databazeUzivatelu = users || [];
+                window.renderZamestnanci();
+                
+                // 5. Upozorníme ostatní panely (pokud jsou otevřené)
+                if (typeof silentFetchAndCompare === 'function') silentFetchAndCompare();
+                
+            } catch (e) { 
+                // Zde se teď vypíše přesně ta chyba, pokud by nastala
+                window.showNotification(e.message || 'Chyba vytváření uživatele.', 'error'); 
+            } finally {
+                // 6. Odblokujeme tlačítko zpět pro další použití
+                btnNew.innerHTML = originalText;
+                btnNew.disabled = false;
+            }
+        });
+    }
+});
