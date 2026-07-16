@@ -182,38 +182,47 @@ app.use(express.urlencoded({ extended: true, limit: '50mb' }));
 app.use(cors({ origin: true, credentials: true }));
 
 function setupDatabaseBackups() {
-    cron.schedule('0 2 * * *', () => {
-        const dbFileName = 'kolobezky_krumlov.db';
-        const dbPath = path.join(__dirname, dbFileName);
-        const backupDir = path.join(__dirname, 'backups');
-
-        if (!fs.existsSync(backupDir)) {
-            fs.mkdirSync(backupDir, { recursive: true });
+    let isBackupRunning = false;
+    
+    cron.schedule('0 2 * * *', async () => {
+        if (isBackupRunning) {
+            logger.warn('[ZÁLOHA] ⚠️ Předchozí zálohování ještě probíhá, přeskakuji...');
+            return;
         }
+        
+        isBackupRunning = true;
+        try {
+            const dbFileName = 'kolobezky_krumlov.db';
+            const dbPath = path.join(__dirname, dbFileName);
+            const backupDir = path.join(__dirname, 'backups');
 
-        const dateStr = new Date().toISOString().split('T')[0];
-        const backupPath = path.join(backupDir, `backup_${dateStr}.db`);
-
-        fs.copyFile(dbPath, backupPath, (err) => {
-            if (err) {
-                logger.error(`[ZÁLOHA] ❌ Chyba při automatickém zálohování: ${err.message}`);
-                Sentry.captureException(err);
-            } else {
-                logger.info(`[ZÁLOHA] ✅ Databáze úspěšně zazálohována do: ${backupPath}`);
+            if (!fs.existsSync(backupDir)) {
+                fs.mkdirSync(backupDir, { recursive: true });
             }
-        });
 
-        fs.readdir(backupDir, (err, files) => {
-            if (err) return;
-            files.forEach(file => {
+            const dateStr = new Date().toISOString().split('T')[0];
+            const backupPath = path.join(backupDir, `backup_${dateStr}.db`);
+
+            await fs.promises.copyFile(dbPath, backupPath);
+            logger.info(`[ZÁLOHA] ✅ Databáze úspěšně zazálohována do: ${backupPath}`);
+
+            // Vymazání starých záloh (starších než 14 dní)
+            const files = await fs.promises.readdir(backupDir);
+            for (const file of files) {
                 const filePath = path.join(backupDir, file);
-                try {
-                    const stat = fs.statSync(filePath);
-                    const daysOld = (Date.now() - stat.mtime.getTime()) / (1000 * 60 * 60 * 24);
-                    if (daysOld > 14) fs.unlinkSync(filePath);
-                } catch (statErr) {}
-            });
-        });
+                const stat = await fs.promises.stat(filePath);
+                const daysOld = (Date.now() - stat.mtime.getTime()) / (1000 * 60 * 60 * 24);
+                if (daysOld > 14) {
+                    await fs.promises.unlink(filePath);
+                    logger.info(`[ZÁLOHA] Smazána stará záloha: ${file}`);
+                }
+            }
+        } catch (err) {
+            logger.error(`[ZÁLOHA] ❌ Chyba při automatickém zálohování: ${err.message}`);
+            Sentry.captureException(err);
+        } finally {
+            isBackupRunning = false;
+        }
     });
 }
 
@@ -312,18 +321,25 @@ cron.schedule('*/5 * * * *', async () => {
                 vratil_kdo: 'Systém (Auto-Storno)'
             }));
 
-            await db.transaction(async (trx) => {
-                const chunkSize = 50;
-                for (let i = 0; i < batchData.length; i += chunkSize) {
-                    await trx('historie').insert(batchData.slice(i, i + chunkSize));
-                }
-            });
-            logger.info(`[NODE-CRON] ✅ Hromadný přesun úspěšně dokončen.`);
-            io.emit('data_changed'); // Zabezpečení, že i storno se projeví real-time
+            try {
+                await db.transaction(async (trx) => {
+                    const chunkSize = 50;
+                    for (let i = 0; i < batchData.length; i += chunkSize) {
+                        await trx('historie').insert(batchData.slice(i, i + chunkSize));
+                        // Umožníme event loopu zpracovat ostatní požadavky
+                        await new Promise(resolve => setImmediate(resolve));
+                    }
+                });
+                logger.info(`[NODE-CRON] ✅ Hromadný přesun úspěšně dokončen.`);
+                io.emit('data_changed');
+            } catch (txErr) {
+                logger.error('[NODE-CRON] Chyba v transakci:', txErr.message);
+                Sentry.captureException(txErr);
+            }
         }
     } catch (e) {
+        logger.error('[NODE-CRON] Chyba v rutině Auto-Storna:', e.message);
         Sentry.captureException(e);
-        logger.error('[NODE-CRON] Chyba v rutině Auto-Storna:', e);
     } finally {
         isAutoStornoRunning = false;
     }
