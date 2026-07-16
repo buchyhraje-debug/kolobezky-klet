@@ -593,12 +593,22 @@ document.getElementById('global-search-input')?.addEventListener('input', (e) =>
     }
     
     // Filtrování nad celou databází objednávek
-    const matches = databazeObjednavek.filter(o => 
-        (o.jmeno && o.jmeno.toLowerCase().includes(text)) || 
-        (o.telefon && o.telefon.toLowerCase().includes(text)) || 
-        (o.email && o.email.toLowerCase().includes(text)) || 
-        (o.id.toString() === text)
-    ).slice(0, 15); // omezit na 15 výsledků
+    const matches = (Array.isArray(databazeObjednavek) ? databazeObjednavek : []).filter(o => {
+        const haystack = [
+            o.jmeno,
+            o.telefon,
+            o.email,
+            o.trasa,
+            o.poznamka,
+            o.op,
+            o.adresa
+        ]
+        .filter(Boolean)
+        .join(' ')
+        .toLowerCase();
+
+        return o.id.toString() === text || haystack.includes(text);
+    }).slice(0, 15); // omezit na 15 výsledků
     
     if (matches.length === 0) {
         resultsContainer.innerHTML = '<div style="padding: 15px; color: #64748b;">Žádné výsledky nenalezeny.</div>';
